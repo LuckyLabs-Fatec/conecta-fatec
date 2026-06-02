@@ -13,11 +13,11 @@ export interface AccessibilityPreferences {
   colorVisionMode: ColorVisionMode;
 }
 
-export const DEFAULT_ACCESSIBILITY_PREFERENCES: AccessibilityPreferences = {
+export const DEFAULT_ACCESSIBILITY_PREFERENCES: Readonly<AccessibilityPreferences> = Object.freeze({
   largeFont: false,
   highContrast: false,
   colorVisionMode: 'none',
-};
+});
 
 const LARGE_FONT_STORAGE_KEY = 'a11y-large-font';
 const HIGH_CONTRAST_STORAGE_KEY = 'a11y-high-contrast';
@@ -41,7 +41,7 @@ export function readAccessibilityPreferences(): AccessibilityPreferences {
       colorVisionMode: isColorVisionMode(colorVisionMode) ? colorVisionMode : 'none',
     };
   } catch {
-    return DEFAULT_ACCESSIBILITY_PREFERENCES;
+    return { ...DEFAULT_ACCESSIBILITY_PREFERENCES };
   }
 }
 
@@ -69,7 +69,7 @@ function persistColorVisionMode(mode: ColorVisionMode) {
   }
 }
 
-export function applyAccessibilityPreferences(preferences: AccessibilityPreferences) {
+export function applyAccessibilityPreferences(preferences: Readonly<AccessibilityPreferences>) {
   document.body.classList.toggle(LARGE_FONT_CLASS, preferences.largeFont);
   document.body.classList.toggle(HIGH_CONTRAST_CLASS, preferences.highContrast);
 

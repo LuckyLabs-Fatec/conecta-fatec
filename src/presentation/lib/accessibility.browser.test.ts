@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  DEFAULT_ACCESSIBILITY_PREFERENCES,
   applyAccessibilityPreferences,
   readAccessibilityPreferences,
   restoreDefaultAccessibilityPreferences,
@@ -11,6 +12,10 @@ describe('accessibility preferences in the browser', () => {
   beforeEach(() => {
     document.body.className = '';
     localStorage.clear();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('restores stored accessibility preferences', () => {
@@ -31,6 +36,21 @@ describe('accessibility preferences in the browser', () => {
     expect(readAccessibilityPreferences().colorVisionMode).toBe('none');
   });
 
+  it('returns fresh default preferences when storage reads fail', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('storage unavailable');
+    });
+
+    const preferences = readAccessibilityPreferences();
+
+    expect(preferences).toEqual(DEFAULT_ACCESSIBILITY_PREFERENCES);
+    expect(preferences).not.toBe(DEFAULT_ACCESSIBILITY_PREFERENCES);
+
+    preferences.largeFont = true;
+
+    expect(DEFAULT_ACCESSIBILITY_PREFERENCES.largeFont).toBe(false);
+  });
+
   it('synchronizes body classes and stored preferences', () => {
     document.body.classList.add('a11y-color-vision-protanopia');
 
@@ -48,6 +68,22 @@ describe('accessibility preferences in the browser', () => {
     expect(localStorage.getItem('a11y-color-vision')).toBe('tritanopia');
   });
 
+  it('synchronizes body classes when storage writes fail', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('storage unavailable');
+    });
+
+    applyAccessibilityPreferences({
+      largeFont: true,
+      highContrast: true,
+      colorVisionMode: 'tritanopia',
+    });
+
+    expect(document.body.classList.contains('a11y-large-font')).toBe(true);
+    expect(document.body.classList.contains('a11y-high-contrast')).toBe(true);
+    expect(document.body.classList.contains('a11y-color-vision-tritanopia')).toBe(true);
+  });
+
   it('restores defaults by removing accessibility classes and stored values', () => {
     applyAccessibilityPreferences({
       largeFont: true,
@@ -63,5 +99,22 @@ describe('accessibility preferences in the browser', () => {
     expect(localStorage.getItem('a11y-large-font')).toBeNull();
     expect(localStorage.getItem('a11y-high-contrast')).toBeNull();
     expect(localStorage.getItem('a11y-color-vision')).toBeNull();
+  });
+
+  it('synchronizes body classes when storage removals fail', () => {
+    document.body.className = [
+      'a11y-large-font',
+      'a11y-high-contrast',
+      'a11y-color-vision-protanopia',
+    ].join(' ');
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new Error('storage unavailable');
+    });
+
+    restoreDefaultAccessibilityPreferences();
+
+    expect(document.body.classList.contains('a11y-large-font')).toBe(false);
+    expect(document.body.classList.contains('a11y-high-contrast')).toBe(false);
+    expect(document.body.classList.contains('a11y-color-vision-protanopia')).toBe(false);
   });
 });

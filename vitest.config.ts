@@ -16,6 +16,7 @@ export default defineConfig({
         'src/domain/projects/status.ts',
         'src/domain/proposals/status.ts',
         'src/lib/mock/db.ts',
+        'src/presentation/lib/accessibility.ts',
         'src/presentation/lib/auth-session.ts',
       ],
       thresholds: {
