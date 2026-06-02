@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Roboto, Roboto_Slab } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/presentation/components";
+import { AccessibilityBootstrapScript } from "@/presentation/components/atoms/AccessibilityBootstrapScript";
+import { AccessibilityProvider } from "@/presentation/providers/AccessibilityProvider";
 import { ReactQueryProvider } from "@/presentation/providers/ReactQueryProvider";
 
 const roboto = Roboto({
@@ -29,13 +31,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        <AccessibilityBootstrapScript />
+      </head>
       <body className={`${roboto.variable} ${robotoSlab.variable} antialiased`}>
-        <ReactQueryProvider>
-          <ToastProvider>
-            {children}
-          </ToastProvider>
-        </ReactQueryProvider>
+        <AccessibilityProvider>
+          <ReactQueryProvider>
+            <ToastProvider>
+              {children}
+            </ToastProvider>
+          </ReactQueryProvider>
+        </AccessibilityProvider>
       </body>
     </html>
   );

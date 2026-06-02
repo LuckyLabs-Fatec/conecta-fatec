@@ -3,7 +3,7 @@ import Image from "next/image";
 import { User } from 'lucide-react';
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Header, useToast, MaskedInput, type MaskConfig } from "@/presentation/components";
+import { AccessibilityPanel, Header, useToast, MaskedInput, type MaskConfig } from "@/presentation/components";
 import { useAuth } from "@/presentation/hooks/useAuth";
 import { AVATAR_URL_ERROR_MESSAGE, isAllowedAvatarUrl } from "@/presentation/lib/avatar-url";
 import { readAuthCookie, writeAuthCookie } from "@/presentation/lib/auth-session";
@@ -27,8 +27,6 @@ export default function PerfilPage() {
   const [editingPhone, setEditingPhone] = useState<string | null>(null);
   const [editingPhoneIsWhatsapp, setEditingPhoneIsWhatsapp] = useState<boolean | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [largeFont, setLargeFont] = useState(false);
-  const [highContrast, setHighContrast] = useState(false);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -65,29 +63,6 @@ export default function PerfilPage() {
     } catch {
       show({ kind: "error", message: "Não foi possível copiar o e-mail." });
     }
-  };
-
-  const applyA11y = (key: "a11y-large-font" | "a11y-high-contrast", on: boolean) => {
-    const cls = key;
-    if (on) {
-      document.body.classList.add(cls);
-      localStorage.setItem(cls, "1");
-    } else {
-      document.body.classList.remove(cls);
-      localStorage.removeItem(cls);
-    }
-  };
-
-  const onToggleLargeFont = () => {
-    const next = !largeFont;
-    setLargeFont(next);
-    applyA11y("a11y-large-font", next);
-  };
-
-  const onToggleHighContrast = () => {
-    const next = !highContrast;
-    setHighContrast(next);
-    applyA11y("a11y-high-contrast", next);
   };
 
   const onSave = async () => {
@@ -224,19 +199,9 @@ export default function PerfilPage() {
             </button>
           </div>
 
-          <section className="mt-8 bg-white border rounded-[30px] shadow-[var(--cps-shadow-1)] p-6">
-            <h2 className="text-lg font-semibold mb-4">Acessibilidade</h2>
-            <div className="flex flex-col gap-3">
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={largeFont} onChange={onToggleLargeFont} />
-                <span>Fonte grande</span>
-              </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={highContrast} onChange={onToggleHighContrast} />
-                <span>Alto contraste</span>
-              </label>
-            </div>
-          </section>
+          <div className="mt-8">
+            <AccessibilityPanel />
+          </div>
 
           <div className="mt-6 text-sm text-[var(--cps-gray-text)]">
             Seus dados são armazenados localmente para fins de demonstração deste protótipo.

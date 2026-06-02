@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { COLOR_VISION_FILTER_MODES } from '@/presentation/lib/accessibility';
 
 const source = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
 
@@ -166,5 +167,135 @@ describe('mudancas frontend contracts', () => {
 
     expect(hook).toContain("'/users'");
     expect(hook).toContain('`/users/${id}`');
+  });
+
+  it('provides global accessibility preferences and isolates VLibras render failures', () => {
+    const provider = source('src/presentation/providers/AccessibilityProvider.tsx');
+    const vlibras = source('src/presentation/components/atoms/VLibrasWidget.tsx');
+
+    expect(provider).toContain('VLibrasWidget');
+    expect(provider).toContain('readAccessibilityPreferences');
+    expect(provider).toContain('applyAccessibilityPreferences');
+    expect(provider).toContain('restoreDefaultAccessibilityPreferences');
+    expect(provider).toContain('a11y-filter-protanopia');
+    expect(provider).toContain('a11y-filter-deuteranopia');
+    expect(provider).toContain('a11y-filter-tritanopia');
+    expect(vlibras).toContain('VLibrasErrorBoundary');
+    expect(vlibras).toContain('getDerivedStateFromError');
+  });
+
+  it('provides one reusable accessibility preferences panel', () => {
+    const panel = source('src/presentation/components/organisms/AccessibilityPanel.tsx');
+    const components = source('src/presentation/components/index.ts');
+
+    expect(panel).toContain('Fonte grande');
+    expect(panel).toContain('Alto contraste');
+    expect(panel).toContain('Modo de daltonismo');
+    expect(panel).toContain('Desativado');
+    expect(panel).toContain('Protanopia');
+    expect(panel).toContain('Deuteranopia');
+    expect(panel).toContain('Tritanopia');
+    expect(panel).toContain('Restaurar padrão');
+    expect(panel).toContain('useAccessibility');
+    expect(panel).toContain(
+      '<input type="checkbox" checked={largeFont} onChange={onLargeFontChange} />',
+    );
+    expect(panel).toContain(
+      '<input type="checkbox" checked={highContrast} onChange={onHighContrastChange} />',
+    );
+    expect(panel).toContain('setLargeFont(enabled)');
+    expect(panel).toContain('setHighContrast(enabled)');
+    expect(panel).toContain('useId');
+    expect(panel).toContain('const colorVisionModeId = useId();');
+    expect(panel).toContain('htmlFor={colorVisionModeId}');
+    expect(panel).toContain('id={colorVisionModeId}');
+    expect(panel).toContain('value={colorVisionMode}');
+    expect(panel).toContain('onChange={onColorVisionModeChange}');
+    expect(panel).toContain('COLOR_VISION_MODES');
+    expect(panel).toContain('const COLOR_VISION_LABELS: Record<ColorVisionMode, string>');
+    expect(panel).toContain('const COLOR_VISION_OPTIONS = COLOR_VISION_MODES.map((value) => ({');
+    expect(panel).toContain('label: COLOR_VISION_LABELS[value]');
+    expect(panel).toContain('setColorVisionMode(mode)');
+    expect(panel).toContain('onClick={onRestoreDefaults}');
+    expect(panel).toContain('restoreDefaults,');
+    expect(panel).toContain('restoreDefaults();');
+    expect(panel).toContain('onPreferenceChange?: (message: string) => void;');
+    expect(panel).toContain('onPreferenceChange?.');
+    expect(components).toContain(
+      "export { AccessibilityPanel } from './organisms/AccessibilityPanel';",
+    );
+  });
+
+  it('mounts accessibility globally, bootstraps persisted preferences, and reuses the panel', () => {
+    const bootstrap = source(
+      'src/presentation/components/atoms/AccessibilityBootstrapScript.tsx',
+    );
+    const layout = source('src/app/layout.tsx');
+    const settings = source('src/app/configuracoes/page.tsx');
+    const profile = source('src/app/perfil/page.tsx');
+    const globals = source('src/app/globals.css');
+    const provider = source('src/presentation/providers/AccessibilityProvider.tsx');
+
+    expect(layout).toContain('AccessibilityProvider');
+    expect(layout).toContain('AccessibilityBootstrapScript');
+    expect(layout).toContain('<head>');
+    expect(layout).toContain('<AccessibilityBootstrapScript />');
+    expect(layout).toContain('<html lang="pt-BR" suppressHydrationWarning>');
+    expect(layout).toContain('suppressHydrationWarning');
+    expect(layout).not.toMatch(/<body[\s\S]*suppressHydrationWarning/);
+    expect(layout).toMatch(
+      /<AccessibilityProvider>[\s\S]*<ReactQueryProvider>[\s\S]*<ToastProvider>[\s\S]*{children}[\s\S]*<\/ToastProvider>[\s\S]*<\/ReactQueryProvider>[\s\S]*<\/AccessibilityProvider>/,
+    );
+
+    expect(settings).toContain('<AccessibilityPanel');
+    expect(settings).toContain('onPreferenceChange');
+    expect(settings).toContain("show({ kind: 'info', message })");
+    expect(settings).not.toContain('const applyA11y');
+    expect(settings).not.toContain('const [largeFont');
+    expect(settings).not.toContain('const [highContrast');
+    expect(settings).not.toContain('onToggleLargeFont');
+    expect(settings).not.toContain('onToggleHighContrast');
+    expect(settings).not.toContain('restoreDefaults');
+
+    expect(profile).toContain('<AccessibilityPanel');
+    expect(profile).not.toContain('const applyA11y');
+    expect(profile).not.toContain('const [largeFont');
+    expect(profile).not.toContain('const [highContrast');
+    expect(profile).not.toContain('onToggleLargeFont');
+    expect(profile).not.toContain('onToggleHighContrast');
+
+    expect(globals).toMatch(/body \{[^}]*font-size: 1rem;[^}]*line-height: 1\.5;[^}]*\}/);
+    expect(globals).toContain('html.a11y-large-font {\n  font-size: 112.5%;');
+
+    expect(globals).toContain(
+      'html.a11y-color-vision-protanopia {\n  filter: url("#a11y-filter-protanopia");\n}',
+    );
+    expect(globals).toContain(
+      'html.a11y-color-vision-deuteranopia {\n  filter: url("#a11y-filter-deuteranopia");\n}',
+    );
+    expect(globals).toContain(
+      'html.a11y-color-vision-tritanopia {\n  filter: url("#a11y-filter-tritanopia");\n}',
+    );
+    expect(
+      Array.from(globals.matchAll(/html\.a11y-color-vision-([\w-]+) \{/g), ([, mode]) => mode),
+    ).toEqual([...COLOR_VISION_FILTER_MODES]);
+    expect(
+      Array.from(provider.matchAll(/<filter id="a11y-filter-([\w-]+)">/g), ([, mode]) => mode),
+    ).toEqual([...COLOR_VISION_FILTER_MODES]);
+
+    expect(bootstrap).toContain('ACCESSIBILITY_CLASSES');
+    expect(bootstrap).toContain('ACCESSIBILITY_STORAGE_KEYS');
+    expect(bootstrap).toContain('COLOR_VISION_FILTER_MODES');
+    expect(bootstrap).toContain('JSON.stringify');
+    expect(bootstrap).toContain('localStorage.getItem(config.storageKeys.largeFont)');
+    expect(bootstrap).toContain('localStorage.getItem(config.storageKeys.highContrast)');
+    expect(bootstrap).toContain('localStorage.getItem(config.storageKeys.colorVision)');
+    expect(bootstrap).toContain('config.colorVisionModes.includes(mode)');
+    expect(bootstrap).toContain('config.classes.colorVisionPrefix + mode');
+    expect(bootstrap).toContain('try {');
+    expect(bootstrap).toContain('catch');
+    expect(bootstrap).toContain('document.documentElement');
+    expect(bootstrap).not.toContain('document.body');
+    expect(bootstrap).not.toContain('DOMContentLoaded');
   });
 });
