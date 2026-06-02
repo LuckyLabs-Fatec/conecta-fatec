@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, type ReactNode } from 'react';
+import { act, Component, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -13,8 +13,16 @@ import {
 } from './AccessibilityProvider';
 import { VLibrasErrorBoundary } from '@/presentation/components/atoms/VLibrasWidget';
 
+declare global {
+  var IS_REACT_ACT_ENVIRONMENT: boolean | undefined;
+}
+
 vi.mock('@moreiraste/react-vlibras', () => ({
-  default: () => null,
+  default: class MockVLibras extends Component {
+    render() {
+      return null;
+    }
+  },
 }));
 
 vi.mock('@/presentation/lib/accessibility', async (importOriginal) => {
@@ -161,7 +169,7 @@ describe('VLibrasErrorBoundary in the browser', () => {
   it('keeps sibling app content rendered when the widget subtree throws', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    function ThrowingChild() {
+    function ThrowingChild(): never {
       throw new Error('widget render failed');
     }
 
