@@ -1,41 +1,16 @@
 import { z } from 'zod';
+import { PROJECT_STATUSES } from '../types';
+import { PROPOSAL_STATUSES } from '../../proposals/types';
 
-export const projectStatusEnum = [
-  'em_analise',
-  'em_desenvolvimento',
-  'testando',
-  'concluido',
-  'suspenso',
-  'pendente',
-] as const;
-
-export const proposalStatusEnum = [
-  'pendente',
-  'em_analise',
-  'aprovada',
-  'rejeitada',
-  'aguardando_info',
-  'atribuida',
-] as const;
-
-export const statusEnum = [
-  'em_analise',
-  'em_desenvolvimento',
-  'testando',
-  'concluido',
-  'suspenso',
-  'pendente',
-  'aprovada',
-  'rejeitada',
-  'aguardando_info',
-  'atribuida',
-] as const;
+export const projectStatusEnum = PROJECT_STATUSES;
+export const proposalStatusEnum = PROPOSAL_STATUSES;
+export const dashboardStatusEnum = [...projectStatusEnum, ...proposalStatusEnum] as const;
 
 const SelectWithEmpty = <T extends readonly [string, ...string[]]>(values: T) =>
   z.union([z.literal(''), z.enum(values)]);
 
 export const projectsFiltersSchema = z.object({
-  status: SelectWithEmpty(statusEnum).default(''),
+  status: SelectWithEmpty(dashboardStatusEnum).default(''),
   search: z
     .string()
     .trim()

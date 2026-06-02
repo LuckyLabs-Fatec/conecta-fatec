@@ -120,11 +120,12 @@ describe('mudancas frontend contracts', () => {
 
     expect(schema).toContain('proposalStatusEnum');
     expect(schema).toContain('projectStatusEnum');
-    expect(page).toContain('visibleActiveTab === \'projects\' ? projectStatusConfig : proposalStatusConfig');
+    expect(page).toContain('activeStatusConfig = visibleActiveTab === \'projects\'');
+    expect(page).toContain('Object.entries(activeStatusConfig)');
     expect(page).toContain('isSocietyUser');
     expect(page).toContain('isStudentUser');
     expect(page).toContain("canListAllProposals = hasPermission('mediador')");
-    expect(page).toContain("forcedProposalStatus = isStudentUser ? 'aprovada' : undefined");
+    expect(page).toContain("forcedProposalStatus = isStudentUser ? 'aprovado' : undefined");
     expect(page).toContain("pageTitle = isSocietyUser ? 'Minhas propostas' : 'Ver propostas'");
   });
 

@@ -12,15 +12,9 @@ interface ProjectModalProps {
 }
 
 const statusConfig: Record<ProjectStatus, { label: string; color: string }> = {
-  em_analise: { label: 'Em Análise', color: 'bg-[var(--cps-gray-hover)] text-[var(--cps-blue-base)]' },
-  em_desenvolvimento: { label: 'Em Desenvolvimento', color: 'bg-[var(--cps-silver-base)] text-[var(--cps-blue-base)]' },
-  testando: { label: 'Testando', color: 'bg-[var(--cps-feedback-progress-light)] text-[var(--cps-feedback-progress)]' },
-  concluido: { label: 'Concluído', color: 'bg-[var(--cps-feedback-done-light)] text-[var(--cps-feedback-done)]' },
-  suspenso: { label: 'Suspenso', color: 'bg-[var(--cps-feedback-cancelled-light)] text-[var(--cps-feedback-cancelled)]' },
-  aprovado: { label: 'Aprovado', color: 'bg-[var(--cps-feedback-done-light)] text-[var(--cps-feedback-done)]' },
-  rejeitado: { label: 'Rejeitado', color: 'bg-[var(--cps-feedback-cancelled-light)] text-[var(--cps-feedback-cancelled)]' },
-  aguardando_revisao: { label: 'Aguardando Revisão', color: 'bg-[var(--cps-feedback-progress-light)] text-[var(--cps-feedback-progress)]' },
   pendente: { label: 'Pendente', color: 'bg-[var(--cps-gray-hover)] text-[var(--cps-blue-base)]' },
+  em_desenvolvimento: { label: 'Em Desenvolvimento', color: 'bg-[var(--cps-silver-base)] text-[var(--cps-blue-base)]' },
+  concluido: { label: 'Concluído', color: 'bg-[var(--cps-feedback-done-light)] text-[var(--cps-feedback-done)]' },
 };
 
 export const ProjectModal = ({ project, onClose, onUpdateStatus, onAddUpdate }: ProjectModalProps) => {
@@ -35,7 +29,7 @@ export const ProjectModal = ({ project, onClose, onUpdateStatus, onAddUpdate }: 
 
   const canEditStatus = isCoordinator || isMediator;
   const canAddUpdate = isCoordinator || isMediator || isCommunity;
-  const canAssign = isCoordinator && project.status === 'aprovado';
+  const canAssign = isCoordinator && project.status === 'pendente';
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('pt-BR');

@@ -18,22 +18,17 @@ import { DashboardTabs } from "@/presentation/components/organisms/DashboardTabs
 import { useAuth } from "@/presentation/hooks/useAuth";
 import { useProjectsDashboard } from "@/presentation/hooks/useProjectsDashboard";
 
-const projectStatusConfig: Partial<Record<ProjectStatus, { label: string }>> = {
-    em_analise: { label: 'Em Análise' },
-    em_desenvolvimento: { label: 'Em Desenvolvimento' },
-    testando: { label: 'Testando' },
-    concluido: { label: 'Concluído' },
-    suspenso: { label: 'Suspenso' },
+const projectStatusConfig: Record<ProjectStatus, { label: string }> = {
     pendente: { label: 'Pendente' },
+    em_desenvolvimento: { label: 'Em Desenvolvimento' },
+    concluido: { label: 'Concluído' },
 };
 
 const proposalStatusConfig: Record<ProposalStatus, { label: string }> = {
-    pendente: { label: 'Pendente' },
+    pre_aprovado: { label: 'Pré-aprovado' },
+    aprovado: { label: 'Aprovado' },
+    rejeitado: { label: 'Rejeitado' },
     em_analise: { label: 'Em Análise' },
-    aprovada: { label: 'Aprovada' },
-    rejeitada: { label: 'Rejeitada' },
-    aguardando_info: { label: 'Aguardando Informações' },
-    atribuida: { label: 'Atribuída' },
 };
 
 export default function ProjectsPage() {
@@ -44,12 +39,15 @@ export default function ProjectsPage() {
     const isStudentUser = userRole === 'estudante';
     const canListProjects = hasPermission('estudante');
     const canListAllProposals = hasPermission('mediador');
-    const forcedProposalStatus = isStudentUser ? 'aprovada' : undefined;
+    const forcedProposalStatus = isStudentUser ? 'aprovado' : undefined;
     const pageTitle = isSocietyUser ? 'Minhas propostas' : 'Ver propostas';
     const [activeTab, setActiveTab] = useState<'proposals' | 'projects'>(() =>
         canListProjects ? 'projects' : 'proposals',
     );
     const visibleActiveTab = canListProjects ? activeTab : 'proposals';
+    const activeStatusConfig = visibleActiveTab === 'projects'
+        ? projectStatusConfig
+        : proposalStatusConfig;
 
     const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
@@ -77,7 +75,6 @@ export default function ProjectsPage() {
         error,
         updateProjectStatus,
         updateProposalStatus,
-        assignProposal,
     } = useProjectsDashboard({
         activeTab: visibleActiveTab,
         canListProjects,
@@ -141,21 +138,6 @@ export default function ProjectsPage() {
         }
     };
 
-    const handleAssign = async (assignmentData: any) => {
-        if (selectedProposal) {
-            try {
-                await assignProposal({ proposalId: selectedProposal.id, assignmentData });
-
-                const updated = { ...selectedProposal, status: 'atribuida' as ProposalStatus, assignedTo: assignmentData };
-                setSelectedProposal(updated);
-                show({ message: 'Proposta atribuída com sucesso!', kind: 'success' });
-            } catch (error) {
-                console.error(error);
-                show({ message: 'Erro ao atribuir proposta', kind: 'error' });
-            }
-        }
-    }
-
     return (
         <>
             <Header />
@@ -218,7 +200,7 @@ export default function ProjectsPage() {
                                     className="w-full px-3 py-2 border border-[var(--cps-gray-light)] rounded-[30px] focus:ring-2 focus:ring-[var(--cps-blue-base)] focus:border-[var(--cps-blue-base)] outline-none"
                                 >
                                     <option value="">Todos os status</option>
-                                    {Object.entries(visibleActiveTab === 'projects' ? projectStatusConfig : proposalStatusConfig).map(([key, config]) => (
+                                    {Object.entries(activeStatusConfig).map(([key, config]) => (
                                         <option key={key} value={key}>{config.label}</option>
                                     ))}
                                 </select>
@@ -302,7 +284,6 @@ export default function ProjectsPage() {
                         proposal={selectedProposal}
                         onClose={() => setSelectedProposal(null)}
                         onUpdateStatus={handleProposalStatusUpdate}
-                        onAssign={handleAssign}
                     />
                 )}
             </main>

@@ -51,12 +51,10 @@ export const ProposalFilters = ({
             className="w-full rounded-[30px] border border-[var(--cps-gray-light)] px-3 py-2 outline-none transition-colors focus:border-[var(--cps-blue-base)] focus:ring-2 focus:ring-[var(--cps-blue-base)]/20"
           >
             <option value="">Todos os status</option>
-            <option value="pendente">Pendente</option>
+            <option value="pre_aprovado">Pré-aprovado</option>
+            <option value="aprovado">Aprovado</option>
+            <option value="rejeitado">Rejeitado</option>
             <option value="em_analise">Em análise</option>
-            <option value="aguardando_info">Aguardando info</option>
-            <option value="aprovada">Aprovada</option>
-            <option value="rejeitada">Rejeitada</option>
-            <option value="atribuida">Atribuída</option>
           </select>
         </div>
       </div>

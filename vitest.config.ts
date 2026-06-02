@@ -13,6 +13,8 @@ export default defineConfig({
       reporter: ['text', 'html', 'lcov'],
       include: [
         'src/domain/**/schemas/*.ts',
+        'src/domain/projects/status.ts',
+        'src/domain/proposals/status.ts',
         'src/lib/mock/db.ts',
         'src/presentation/lib/auth-session.ts',
       ],

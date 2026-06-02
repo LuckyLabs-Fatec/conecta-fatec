@@ -1,6 +1,6 @@
 import { Proposal, ProposalStatus } from "@/domain/proposals/types";
 import { Button } from "@/presentation/components";
-import { Calendar, User, AlertCircle, CheckCircle, XCircle, Eye, BookOpen } from "lucide-react";
+import { Calendar, User, CheckCircle, XCircle, Eye } from "lucide-react";
 
 interface ProposalCardProps {
     proposal: Proposal;
@@ -8,15 +8,13 @@ interface ProposalCardProps {
 }
 
 const statusConfig: Record<ProposalStatus, { label: string; color: string; icon: any }> = {
-    pendente: { label: 'Pendente', color: 'bg-[var(--cps-gray-hover)] text-[var(--cps-blue-base)]', icon: AlertCircle },
+    pre_aprovado: { label: 'Pré-aprovado', color: 'bg-[var(--cps-feedback-progress-light)] text-[var(--cps-feedback-progress)]', icon: Eye },
+    aprovado: { label: 'Aprovado', color: 'bg-[var(--cps-feedback-done-light)] text-[var(--cps-feedback-done)]', icon: CheckCircle },
+    rejeitado: { label: 'Rejeitado', color: 'bg-[var(--cps-feedback-cancelled-light)] text-[var(--cps-feedback-cancelled)]', icon: XCircle },
     em_analise: { label: 'Em Análise', color: 'bg-[var(--cps-silver-base)] text-[var(--cps-blue-base)]', icon: Eye },
-    aguardando_info: { label: 'Aguardando Info', color: 'bg-[var(--cps-feedback-progress-light)] text-[var(--cps-feedback-progress)]', icon: AlertCircle },
-    aprovada: { label: 'Aprovada', color: 'bg-[var(--cps-feedback-done-light)] text-[var(--cps-feedback-done)]', icon: CheckCircle },
-    rejeitada: { label: 'Rejeitada', color: 'bg-[var(--cps-feedback-cancelled-light)] text-[var(--cps-feedback-cancelled)]', icon: XCircle },
-    atribuida: { label: 'Atribuída', color: 'bg-[var(--cps-gray-hover)] text-[var(--cps-violeta-base-aux)]', icon: BookOpen },
 };
 
-const fallbackStatusConfig = statusConfig.pendente;
+const fallbackStatusConfig = statusConfig.em_analise;
 
 const resolveStatusConfig = (status: string) => {
     return status in statusConfig

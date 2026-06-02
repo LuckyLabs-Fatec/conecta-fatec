@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { normalizeProjectStatus, serializeProjectStatus } from '@/domain/projects/status';
 import { Project, ProjectStatus } from '@/domain/projects/types';
+import { normalizeProposalStatus, serializeProposalStatus } from '@/domain/proposals/status';
 import { Proposal, ProposalStatus } from '@/domain/proposals/types';
 import http from '@/presentation/lib/http';
 
@@ -55,69 +57,6 @@ type UseProjectsDashboardOptions = {
   pageSize: number;
   search?: string;
   status?: string;
-};
-
-type AssignmentData = unknown;
-
-const normalizeProjectStatus = (status: string): ProjectStatus => {
-  const normalized = status.trim().toLowerCase();
-
-  switch (normalized) {
-    case 'active':
-    case 'em_desenvolvimento':
-      return 'em_desenvolvimento';
-    case 'completed':
-    case 'concluido':
-      return 'concluido';
-    case 'suspended':
-    case 'suspenso':
-      return 'suspenso';
-    case 'approved':
-    case 'aprovado':
-      return 'aprovado';
-    case 'rejected':
-    case 'rejeitado':
-      return 'rejeitado';
-    case 'under_review':
-    case 'em_analise':
-      return 'em_analise';
-    case 'testing':
-    case 'testando':
-      return 'testando';
-    case 'awaiting_review':
-    case 'aguardando_revisao':
-      return 'aguardando_revisao';
-    default:
-      return 'pendente';
-  }
-};
-
-const normalizeProposalStatus = (status: string): ProposalStatus => {
-  const normalized = status.trim().toLowerCase();
-
-  switch (normalized) {
-    case 'submitted':
-    case 'pendente':
-      return 'pendente';
-    case 'analysis':
-    case 'under_review':
-    case 'em_analise':
-      return 'em_analise';
-    case 'approved':
-    case 'aprovada':
-      return 'aprovada';
-    case 'rejected':
-    case 'rejeitada':
-      return 'rejeitada';
-    case 'awaiting_info':
-    case 'aguardando_info':
-      return 'aguardando_info';
-    case 'assigned':
-    case 'atribuida':
-      return 'atribuida';
-    default:
-      return 'pendente';
-  }
 };
 
 const mapProject = (item: ApiProject): Project => {
@@ -270,7 +209,7 @@ export const useProjectsDashboard = (options: UseProjectsDashboardOptions) => {
 
   const updateProjectStatusMutation = useMutation({
     mutationFn: async ({ projectId, status }: { projectId: string; status: ProjectStatus }) => {
-      await http.put(`${API_PROJECTS}/${projectId}`, { status });
+      await http.put(`${API_PROJECTS}/${projectId}`, { status: serializeProjectStatus(status) });
     },
     onSuccess: invalidateDashboard,
   });
@@ -278,18 +217,8 @@ export const useProjectsDashboard = (options: UseProjectsDashboardOptions) => {
   const updateProposalStatusMutation = useMutation({
     mutationFn: async ({ proposalId, status, message }: { proposalId: string; status: ProposalStatus; message?: string }) => {
       await http.put(`${API_PROPOSALS}/${proposalId}`, {
-        status,
+        status: serializeProposalStatus(status),
         mediatorNotes: message,
-      });
-    },
-    onSuccess: invalidateDashboard,
-  });
-
-  const assignProposalMutation = useMutation({
-    mutationFn: async ({ proposalId, assignmentData }: { proposalId: string; assignmentData: AssignmentData }) => {
-      await http.put(`${API_PROPOSALS}/${proposalId}`, {
-        status: 'atribuida',
-        assignedTo: assignmentData,
       });
     },
     onSuccess: invalidateDashboard,
@@ -304,6 +233,5 @@ export const useProjectsDashboard = (options: UseProjectsDashboardOptions) => {
     error: dashboardQuery.error instanceof Error ? dashboardQuery.error.message : null,
     updateProjectStatus: updateProjectStatusMutation.mutateAsync,
     updateProposalStatus: updateProposalStatusMutation.mutateAsync,
-    assignProposal: assignProposalMutation.mutateAsync,
   };
 };

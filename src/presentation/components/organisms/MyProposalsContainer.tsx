@@ -17,8 +17,8 @@ interface MyProposalsContainerProps {
   counts: {
     total: number;
     em_analise: number;
-    aprovada: number;
-    rejeitada: number;
+    aprovado: number;
+    rejeitado: number;
   };
   selectedProposal: Proposal | null;
   onSearchChange: (value: string) => void;
@@ -58,8 +58,8 @@ export const MyProposalsContainer = ({
           <ProposalStats 
             total={counts.total}
             inAnalysis={counts.em_analise}
-            approved={counts.aprovada}
-            rejected={counts.rejeitada}
+            approved={counts.aprovado}
+            rejected={counts.rejeitado}
           />
         </div>
 

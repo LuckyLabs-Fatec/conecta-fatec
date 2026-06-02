@@ -1,4 +1,4 @@
-import { Project, ProjectStatus } from '@/domain/projects/types';
+import { ProposalStatus } from '@/domain/proposals/types';
 
 export type MockUserRole = 'comunidade' | 'mediador' | 'coordenador' | 'estudante' | 'admin';
 
@@ -36,7 +36,7 @@ export interface MockProposal {
   id_usuario: number;
   titulo: string;
   descricao: string;
-  status: ProjectStatus | 'aprovada' | 'rejeitada' | 'aguardando_info';
+  status: ProposalStatus;
   anexos: MockAttachment[] | null;
   created_at: string;
   email_contato_opcional?: string;
@@ -117,7 +117,7 @@ const initialDatabase = (): MockDatabase => ({
       id_usuario: 1,
       titulo: 'Horta comunitária no bairro',
       descricao: 'Projeto de extensão com foco em educação ambiental.',
-      status: 'em_desenvolvimento',
+      status: 'em_analise',
       anexos: null,
       created_at: now,
     },
@@ -127,7 +127,7 @@ const initialDatabase = (): MockDatabase => ({
       id_usuario: 1,
       titulo: 'Iluminação inteligente em praças',
       descricao: 'Sensores e automação para consumo eficiente.',
-      status: 'testando',
+      status: 'pre_aprovado',
       anexos: null,
       created_at: now,
     },
@@ -137,7 +137,7 @@ const initialDatabase = (): MockDatabase => ({
       id_usuario: 2,
       titulo: 'Coleta seletiva em escolas',
       descricao: 'Programa educativo com coleta seletiva.',
-      status: 'pendente',
+      status: 'aprovado',
       anexos: null,
       created_at: now,
     },
@@ -275,25 +275,4 @@ export function updateUser(uid: string, updates: Partial<MockUser> & { avatar?: 
   }
 
   return user;
-}
-
-export function toProject(item: MockProposal): Project {
-  return {
-    id: (item.id || item.id_proposta || '').toString(),
-    title: item.titulo,
-    description: item.descricao,
-    status: item.status as ProjectStatus,
-    student: item.usuario
-      ? {
-        name: item.usuario.nome,
-        course: 'Não informado',
-        semester: 'Não informado',
-      }
-      : undefined,
-    startDate: item.created_at,
-    expectedEndDate: undefined,
-    progress: 0,
-    images: item.anexos?.map((attachment) => attachment.url) ?? [],
-    updates: [],
-  };
 }

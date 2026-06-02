@@ -33,7 +33,7 @@ interface Idea {
   id: string;
   titulo: string;
   descricao: string;
-  status: 'pendente' | 'em_analise' | 'aprovada' | 'rejeitada' | 'aguardando_info';
+  status: 'pre_aprovado' | 'aprovado' | 'rejeitado' | 'em_analise';
   autor: string;
   createdAt: string;
 }
@@ -84,11 +84,11 @@ export default function MediatorReviewPage() {
   const actionToStatus = (action: ReviewSchema['action']) => {
     switch (action) {
       case 'approve':
-        return 'aprovada';
+        return 'aprovado';
       case 'reject':
-        return 'rejeitada';
+        return 'rejeitado';
       case 'request_info':
-        return 'aguardando_info';
+        return 'em_analise';
       default:
         return 'em_analise';
     }

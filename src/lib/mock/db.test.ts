@@ -1,6 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { MockProposal } from './db';
-
 const importDb = async () => import('./db');
 
 beforeEach(() => {
@@ -28,14 +26,14 @@ describe('mock database', () => {
       id_usuario: 1,
       titulo: 'Nova proposta',
       descricao: 'Descrição',
-      status: 'pendente',
+      status: 'em_analise',
       anexos: null,
     });
 
     expect(created.id).toBe('123');
     expect(created.usuario?.nome).toBe('Usuário Comunidade');
-    expect(db.updateProposal('123', { status: 'aprovada' })?.status).toBe('aprovada');
-    expect(db.updateProposal('missing', { status: 'rejeitada' })).toBeNull();
+    expect(db.updateProposal('123', { status: 'aprovado' })?.status).toBe('aprovado');
+    expect(db.updateProposal('missing', { status: 'rejeitado' })).toBeNull();
   });
 
   it('finds and creates users without duplicating email addresses', async () => {
@@ -98,29 +96,4 @@ describe('mock database', () => {
     });
   });
 
-  it('converts proposals to dashboard projects', async () => {
-    const { toProject } = await importDb();
-    const withStudent = {
-      id: '',
-      id_proposta: 'proposal-id',
-      id_usuario: 1,
-      titulo: 'Título',
-      descricao: 'Descrição',
-      status: 'testando',
-      anexos: [{ key: 'key', name: 'image', size: 1, type: 'image/png', url: '/image.png', uploadedAt: 'now' }],
-      created_at: 'now',
-      usuario: { nome: 'Student', email: 'student@fatec.test', perfil: 'estudante' },
-    } satisfies MockProposal;
-
-    expect(toProject(withStudent)).toMatchObject({
-      id: 'proposal-id',
-      student: { name: 'Student' },
-      images: ['/image.png'],
-    });
-    expect(toProject({ ...withStudent, id_proposta: '', usuario: undefined, anexos: null })).toMatchObject({
-      id: '',
-      student: undefined,
-      images: [],
-    });
-  });
 });

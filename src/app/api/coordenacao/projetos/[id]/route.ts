@@ -14,15 +14,15 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     if (!curso || !turma || !semestre || !professor) {
       return NextResponse.json({ error: 'Campos obrigatórios para direcionar: curso, turma, semestre, professor' }, { status: 400 });
     }
-    return NextResponse.json({ id, status: 'direcionada', curso, turma, semestre, professor });
+    return NextResponse.json({ id, status: 'em_desenvolvimento', curso, turma, semestre, professor });
   }
 
   if (action === 'validar') {
-    return NextResponse.json({ id, status: 'validada' });
+    return NextResponse.json({ id, status: 'pendente' });
   }
 
   if (action === 'backlog') {
-    return NextResponse.json({ id, status: 'backlog' });
+    return NextResponse.json({ id, status: 'pendente' });
   }
 
   return NextResponse.json({ error: 'Ação inválida' }, { status: 400 });
