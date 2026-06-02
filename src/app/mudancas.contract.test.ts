@@ -247,7 +247,7 @@ describe('mudancas frontend contracts', () => {
     expect(profile).not.toContain('onToggleLargeFont');
     expect(profile).not.toContain('onToggleHighContrast');
 
-    expect(globals).toMatch(/body \{[^}]*font-size: 1rem;[^}]*\}/);
+    expect(globals).toMatch(/body \{[^}]*font-size: 1rem;[^}]*line-height: 1\.5;[^}]*\}/);
     expect(globals).toContain('html.a11y-large-font {\n  font-size: 112.5%;');
 
     expect(globals).toContain(
