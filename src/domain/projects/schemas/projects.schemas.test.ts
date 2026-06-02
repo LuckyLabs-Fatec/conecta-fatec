@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { assignmentSchema } from './assignment.schema';
-import { projectsFiltersSchema, statusEnum } from './filters.schema';
+import {
+  dashboardStatusEnum,
+  projectStatusEnum,
+  projectsFiltersSchema,
+  proposalStatusEnum,
+} from './filters.schema';
 
 describe('assignmentSchema', () => {
   const assignment = {
@@ -20,14 +25,32 @@ describe('assignmentSchema', () => {
 });
 
 describe('projectsFiltersSchema', () => {
-  it('exports the available statuses', () => {
-    expect(statusEnum).toEqual([
-      'em_analise',
+  it('exports the available project statuses', () => {
+    expect(projectStatusEnum).toEqual([
       'em_desenvolvimento',
-      'testando',
-      'concluido',
-      'suspenso',
       'pendente',
+      'concluido',
+    ]);
+  });
+
+  it('exports the available proposal statuses', () => {
+    expect(proposalStatusEnum).toEqual([
+      'pre_aprovado',
+      'aprovado',
+      'rejeitado',
+      'em_analise',
+    ]);
+  });
+
+  it('exports the combined dashboard statuses', () => {
+    expect(dashboardStatusEnum).toEqual([
+      'em_desenvolvimento',
+      'pendente',
+      'concluido',
+      'pre_aprovado',
+      'aprovado',
+      'rejeitado',
+      'em_analise',
     ]);
   });
 
@@ -35,15 +58,24 @@ describe('projectsFiltersSchema', () => {
     expect(projectsFiltersSchema.parse({})).toEqual({ status: '', search: '' });
   });
 
-  it('trims and accepts filters', () => {
+  it('trims search and accepts a project status', () => {
     expect(projectsFiltersSchema.parse({ status: 'concluido', search: '  horta  ' })).toEqual({
       status: 'concluido',
       search: 'horta',
     });
   });
 
+  it('accepts a proposal status', () => {
+    expect(projectsFiltersSchema.parse({ status: 'pre_aprovado' })).toEqual({
+      status: 'pre_aprovado',
+      search: '',
+    });
+  });
+
   it.each([
     { status: 'invalid' },
+    { status: 'testando' },
+    { status: 'aprovada' },
     { search: 'a' },
     { search: 'a'.repeat(101) },
   ])('rejects invalid filters', (filters) => {

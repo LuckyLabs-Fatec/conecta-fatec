@@ -1,4 +1,6 @@
-export type ProjectStatus = 'em_analise' | 'em_desenvolvimento' | 'testando' | 'concluido' | 'suspenso' | 'aprovado' | 'rejeitado' | 'aguardando_revisao' | 'pendente';
+export const PROJECT_STATUSES = ['em_desenvolvimento', 'pendente', 'concluido'] as const;
+
+export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 
 export interface ProjectUpdate {
   id: string;

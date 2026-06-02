@@ -1,4 +1,6 @@
-export type ProposalStatus = 'pendente' | 'em_analise' | 'aprovada' | 'rejeitada' | 'aguardando_info' | 'atribuida';
+export const PROPOSAL_STATUSES = ['pre_aprovado', 'aprovado', 'rejeitado', 'em_analise'] as const;
+
+export type ProposalStatus = (typeof PROPOSAL_STATUSES)[number];
 
 export interface Proposal {
   id: string;
