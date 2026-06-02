@@ -60,7 +60,6 @@ export function AccessibilityProvider({ children }: AccessibilityProviderProps) 
     setLargeFont(preferences.largeFont);
     setHighContrast(preferences.highContrast);
     setColorVisionMode(preferences.colorVisionMode);
-    applyAccessibilityPreferences(preferences);
     setHydrated(true);
   }, []);
 
