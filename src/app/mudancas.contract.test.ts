@@ -178,5 +178,24 @@ describe('mudancas frontend contracts', () => {
     expect(panel).toContain('Tritanopia');
     expect(panel).toContain('Restaurar padrão');
     expect(panel).toContain('useAccessibility');
+    expect(panel).toContain(
+      '<input type="checkbox" checked={largeFont} onChange={onLargeFontChange} />',
+    );
+    expect(panel).toContain(
+      '<input type="checkbox" checked={highContrast} onChange={onHighContrastChange} />',
+    );
+    expect(panel).toContain('setLargeFont(enabled)');
+    expect(panel).toContain('setHighContrast(enabled)');
+    expect(panel).toContain('id="color-vision-mode"');
+    expect(panel).toContain('value={colorVisionMode}');
+    expect(panel).toContain('onChange={onColorVisionModeChange}');
+    expect(panel).toContain("{ value: 'none'");
+    expect(panel).toContain("{ value: 'protanopia'");
+    expect(panel).toContain("{ value: 'deuteranopia'");
+    expect(panel).toContain("{ value: 'tritanopia'");
+    expect(panel).toContain('setColorVisionMode(mode)');
+    expect(panel).toContain('onClick={onRestoreDefaults}');
+    expect(panel).toContain('restoreDefaults,');
+    expect(panel).toContain('restoreDefaults();');
   });
 });
