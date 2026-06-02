@@ -8,14 +8,8 @@ interface ProjectCardProps {
 }
 
 const statusConfig: Record<ProjectStatus, { label: string; color: string; dotColor?: string }> = {
-  em_analise: { label: 'Em Análise', color: 'bg-[var(--cps-gray-hover)] text-[var(--cps-blue-base)]', dotColor: 'bg-[var(--cps-blue-base)]' },
   em_desenvolvimento: { label: 'Em Desenvolvimento', color: 'bg-[var(--cps-silver-base)] text-[var(--cps-blue-base)]', dotColor: 'bg-[var(--cps-blue-highlight)]' },
-  testando: { label: 'Testando', color: 'bg-[var(--cps-feedback-progress-light)] text-[var(--cps-feedback-progress)]', dotColor: 'bg-[var(--cps-feedback-progress)]' },
   concluido: { label: 'Concluído', color: 'bg-[var(--cps-feedback-done-light)] text-[var(--cps-feedback-done)]', dotColor: 'bg-[var(--cps-feedback-done)]' },
-  suspenso: { label: 'Suspenso', color: 'bg-[var(--cps-feedback-cancelled-light)] text-[var(--cps-feedback-cancelled)]', dotColor: 'bg-[var(--cps-feedback-cancelled)]' },
-  aprovado: { label: 'Aprovado', color: 'bg-[var(--cps-feedback-done-light)] text-[var(--cps-feedback-done)]', dotColor: 'bg-[var(--cps-feedback-done)]' },
-  rejeitado: { label: 'Rejeitado', color: 'bg-[var(--cps-feedback-cancelled-light)] text-[var(--cps-feedback-cancelled)]', dotColor: 'bg-[var(--cps-feedback-cancelled)]' },
-  aguardando_revisao: { label: 'Aguardando Revisão', color: 'bg-[var(--cps-feedback-progress-light)] text-[var(--cps-feedback-progress)]', dotColor: 'bg-[var(--cps-feedback-progress)]' },
   pendente: { label: 'Pendente', color: 'bg-[var(--cps-gray-hover)] text-[var(--cps-blue-base)]', dotColor: 'bg-[var(--cps-blue-base)]' },
 };
 

@@ -18,16 +18,17 @@ import { DashboardTabs } from "@/presentation/components/organisms/DashboardTabs
 import { useAuth } from "@/presentation/hooks/useAuth";
 import { useProjectsDashboard } from "@/presentation/hooks/useProjectsDashboard";
 
-const statusConfig: Record<ProjectStatus, { label: string }> = {
-    em_analise: { label: 'Em Análise' },
+const projectStatusConfig: Record<ProjectStatus, { label: string }> = {
     em_desenvolvimento: { label: 'Em Desenvolvimento' },
-    testando: { label: 'Testando' },
     concluido: { label: 'Concluído' },
-    suspenso: { label: 'Suspenso' },
+    pendente: { label: 'Pendente' },
+};
+
+const proposalStatusConfig: Record<ProposalStatus, { label: string }> = {
+    pre_aprovado: { label: 'Pré-aprovado' },
     aprovado: { label: 'Aprovado' },
     rejeitado: { label: 'Rejeitado' },
-    aguardando_revisao: { label: 'Aguardando Revisão' },
-    pendente: { label: 'Pendente' },
+    em_analise: { label: 'Em Análise' },
 };
 
 export default function ProjectsPage() {
@@ -39,6 +40,9 @@ export default function ProjectsPage() {
         canListProjects ? 'projects' : 'proposals',
     );
     const visibleActiveTab = canListProjects ? activeTab : 'proposals';
+    const activeStatusConfig = visibleActiveTab === 'projects'
+        ? projectStatusConfig
+        : proposalStatusConfig;
 
     const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
@@ -203,7 +207,7 @@ export default function ProjectsPage() {
                                     className="w-full px-3 py-2 border border-[var(--cps-gray-light)] rounded-[30px] focus:ring-2 focus:ring-[var(--cps-blue-base)] focus:border-[var(--cps-blue-base)] outline-none"
                                 >
                                     <option value="">Todos os status</option>
-                                    {Object.entries(statusConfig).map(([key, config]) => (
+                                    {Object.entries(activeStatusConfig).map(([key, config]) => (
                                         <option key={key} value={key}>{config.label}</option>
                                     ))}
                                 </select>
