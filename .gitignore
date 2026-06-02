@@ -48,3 +48,4 @@ launch.json
 docs/
 AGENTS.md
 .codex
+.worktrees/
