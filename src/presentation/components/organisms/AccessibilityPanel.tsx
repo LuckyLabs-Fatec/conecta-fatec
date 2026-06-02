@@ -1,6 +1,6 @@
 'use client';
 
-import type { ChangeEvent } from 'react';
+import { type ChangeEvent, useId } from 'react';
 import type { ColorVisionMode } from '@/presentation/lib/accessibility';
 import { useAccessibility } from '@/presentation/providers/AccessibilityProvider';
 
@@ -16,6 +16,7 @@ const COLOR_VISION_OPTIONS: Array<{ value: ColorVisionMode; label: string }> = [
 ];
 
 export function AccessibilityPanel({ onPreferenceChange }: AccessibilityPanelProps) {
+  const colorVisionModeId = useId();
   const {
     colorVisionMode,
     highContrast,
@@ -68,10 +69,10 @@ export function AccessibilityPanel({ onPreferenceChange }: AccessibilityPanelPro
           <span>Alto contraste</span>
         </label>
 
-        <label className="flex flex-col gap-1" htmlFor="color-vision-mode">
+        <label className="flex flex-col gap-1" htmlFor={colorVisionModeId}>
           <span>Modo de daltonismo</span>
           <select
-            id="color-vision-mode"
+            id={colorVisionModeId}
             value={colorVisionMode}
             onChange={onColorVisionModeChange}
             className="rounded border border-[var(--cps-gray-light)] bg-white px-3 py-2"

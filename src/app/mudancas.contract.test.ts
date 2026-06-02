@@ -187,7 +187,10 @@ describe('mudancas frontend contracts', () => {
     );
     expect(panel).toContain('setLargeFont(enabled)');
     expect(panel).toContain('setHighContrast(enabled)');
-    expect(panel).toContain('id="color-vision-mode"');
+    expect(panel).toContain('useId');
+    expect(panel).toContain('const colorVisionModeId = useId();');
+    expect(panel).toContain('htmlFor={colorVisionModeId}');
+    expect(panel).toContain('id={colorVisionModeId}');
     expect(panel).toContain('value={colorVisionMode}');
     expect(panel).toContain('onChange={onColorVisionModeChange}');
     expect(panel).toContain("{ value: 'none'");
