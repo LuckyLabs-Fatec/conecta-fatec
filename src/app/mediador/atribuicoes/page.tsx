@@ -40,7 +40,7 @@ type AssignResponse = {
 export default function MediatorAssignmentsPage() {
   const router = useRouter();
   const { show } = useToast();
-  const { user, isLoading } = useAuth();
+  const { isLoading, hasPermission } = useAuth();
 
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [students, setStudents] = useState<StudentSummary[]>([]);
@@ -54,13 +54,13 @@ export default function MediatorAssignmentsPage() {
   const [loadingStudents, setLoadingStudents] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
-  const isMediator = (user?.role ?? '').toLowerCase() === 'mediador';
+  const canAccessAssignments = hasPermission('mediador');
 
   useEffect(() => {
-    if (!isLoading && !isMediator) {
+    if (!isLoading && !canAccessAssignments) {
       router.push('/');
     }
-  }, [isLoading, isMediator, router]);
+  }, [canAccessAssignments, isLoading, router]);
 
   const loadProjects = useCallback(async () => {
     setLoadingProjects(true);
@@ -98,7 +98,7 @@ export default function MediatorAssignmentsPage() {
   }, [show]);
 
   useEffect(() => {
-    if (!isMediator) return;
+    if (!canAccessAssignments) return;
 
     const timeoutId = window.setTimeout(() => {
       void loadProjects();
@@ -106,17 +106,17 @@ export default function MediatorAssignmentsPage() {
     }, 0);
 
     return () => window.clearTimeout(timeoutId);
-  }, [isMediator, loadProjects, loadStudents]);
+  }, [canAccessAssignments, loadProjects, loadStudents]);
 
   useEffect(() => {
-    if (!isMediator) return;
+    if (!canAccessAssignments) return;
 
     const timeoutId = window.setTimeout(() => {
       void loadStudents(search.trim());
     }, 300);
 
     return () => window.clearTimeout(timeoutId);
-  }, [search, isMediator, loadStudents]);
+  }, [canAccessAssignments, loadStudents, search]);
 
   const selectedCount = selectedStudentIds.length;
 
@@ -169,7 +169,7 @@ export default function MediatorAssignmentsPage() {
     }
   };
 
-  if (isLoading || !isMediator) {
+  if (isLoading || !canAccessAssignments) {
     return null;
   }
 

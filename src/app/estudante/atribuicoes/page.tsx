@@ -24,21 +24,21 @@ type ProjectAssignment = {
 export default function StudentAssignmentsPage() {
   const router = useRouter();
   const { show } = useToast();
-  const { user, isLoading } = useAuth();
+  const { isLoading, hasPermission } = useAuth();
 
   const [assignments, setAssignments] = useState<ProjectAssignment[]>([]);
   const [loadingAssignments, setLoadingAssignments] = useState(true);
 
-  const isStudent = (user?.role ?? '').toLowerCase() === 'estudante';
+  const canAccessAssignments = hasPermission('estudante');
 
   useEffect(() => {
-    if (!isLoading && !isStudent) {
+    if (!isLoading && !canAccessAssignments) {
       router.push('/');
     }
-  }, [isLoading, isStudent, router]);
+  }, [canAccessAssignments, isLoading, router]);
 
   useEffect(() => {
-    if (!isStudent) return;
+    if (!canAccessAssignments) return;
 
     const loadAssignments = async () => {
       setLoadingAssignments(true);
@@ -54,9 +54,9 @@ export default function StudentAssignmentsPage() {
     };
 
     void loadAssignments();
-  }, [isStudent, show]);
+  }, [canAccessAssignments, show]);
 
-  if (isLoading || !isStudent) {
+  if (isLoading || !canAccessAssignments) {
     return null;
   }
 

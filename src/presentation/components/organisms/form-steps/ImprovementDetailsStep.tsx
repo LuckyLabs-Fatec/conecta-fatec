@@ -40,7 +40,7 @@ export const ImprovementDetailsStep = ({ formData, errors, onChange, onAttachmen
                     onChange={onChange('description')}
                     placeholder="Descreva sua proposta: como funcionaria, quem seria beneficiado, que recursos seriam necessários."
                     rows={4}
-                    className="w-full px-4 py-3 border border-[var(--cps-gray-light)] rounded-[30px] focus:ring-2 focus:ring-[var(--cps-blue-highlight)] focus:border-[var(--cps-blue-base)] outline-none transition-colors"
+                    className="w-full px-4 py-3 border border-[var(--cps-gray-light)] rounded-[30px] bg-white focus:ring-2 focus:ring-[var(--cps-blue-highlight)] focus:border-[var(--cps-blue-base)] outline-none transition-colors"
                     required
                     aria-describedby="description-help"
                 />

@@ -69,13 +69,13 @@ const mapApiUser = (user: ApiUser): AdminUser => ({
 });
 
 const listAllUsers = async (): Promise<AdminUser[]> => {
-  const firstPage = await http.get<UsersResponse>('/auth/register', {
+  const firstPage = await http.get<UsersResponse>('/users', {
     params: { page: 1, limit: 100 },
   });
   const users = [...firstPage.data.items];
 
   for (let nextPage = 2; nextPage <= firstPage.data.totalPages; nextPage += 1) {
-    const page = await http.get<UsersResponse>('/auth/register', {
+    const page = await http.get<UsersResponse>('/users', {
       params: { page: nextPage, limit: 100 },
     });
     users.push(...page.data.items);
@@ -93,7 +93,7 @@ export const useAdminUsers = () => {
 
   const updateUserMutation = useMutation({
     mutationFn: async ({ id, ...data }: AdminUserUpdate) => {
-      const response = await http.patch<ApiUser>(`/auth/register/${id}`, {
+      const response = await http.patch<ApiUser>(`/users/${id}`, {
         ...data,
         role: apiRoleByUserRole[data.role],
       });
@@ -109,7 +109,7 @@ export const useAdminUsers = () => {
 
   const deleteUserMutation = useMutation({
     mutationFn: async (userId: string) => {
-      await http.delete(`/auth/register/${userId}`);
+      await http.delete(`/users/${userId}`);
       return userId;
     },
     onSuccess: (deletedUserId) => {

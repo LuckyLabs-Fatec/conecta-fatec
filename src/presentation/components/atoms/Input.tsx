@@ -40,7 +40,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
     disabled:bg-[var(--cps-gray-hover)] disabled:cursor-not-allowed disabled:text-[var(--cps-gray-text)]
     ${error 
       ? 'border-[var(--cps-feedback-cancelled)] focus:ring-[var(--cps-feedback-cancelled)] focus:border-[var(--cps-feedback-cancelled)]' 
-      : 'border-[var(--cps-gray-light)] hover:border-[var(--cps-blue-base)]'
+      : disabled ? 'border-[var(--cps-gray-light)]' : 'border-[var(--cps-gray-light)] hover:border-[var(--cps-blue-base)]'
     }
     ${className}
   `.trim().replace(/\s+/g, ' ');

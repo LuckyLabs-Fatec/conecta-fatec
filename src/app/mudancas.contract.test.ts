@@ -1,0 +1,152 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const source = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
+
+describe('mudancas frontend contracts', () => {
+  it('keeps the authenticated header fixed, readable, and admin-friendly', () => {
+    const header = source('src/presentation/components/organisms/Header.tsx');
+    const globals = source('src/app/globals.css');
+
+    expect(header).toContain("isHomePage ? 'relative z-50' : 'sticky top-0 z-50'");
+    expect(header).toContain('usePathname');
+    expect(header).toContain('isHomePage');
+    expect(header).toContain("{ href: '/acompanhar-projetos', label: 'Propostas' }");
+    expect(header).not.toContain("href: '/submeter-proposta'");
+    expect(header).not.toContain("href: '/estudante/atribuicoes'");
+    expect(header).not.toContain("label: isCommunityUser ? 'Minhas propostas' : 'Ver propostas'");
+    expect(header).toContain('!isAuthenticated');
+    expect(header).toContain('href="/autenticacao"');
+    expect(header).toContain('cps-main-menu-login');
+    expect(header).toContain('Login');
+    expect(header).toContain("hasPermission('admin') || hasPermission('mediador')");
+    expect(header).toContain("isAuthenticated && hasPermission('admin')");
+    expect(header).toContain('cps-main-menu-link');
+    expect(header).toContain('cps-main-menu-user');
+    expect(header).toContain('md:hidden');
+    expect(header).toContain('order-first');
+    expect(header).toContain('p-1.5');
+    expect(header).toContain('Menu size={18}');
+
+    expect(globals).toContain('.cps-main-menu-link');
+    expect(globals).toContain('.cps-main-menu-login');
+    expect(globals).toContain('background: #b20000');
+    expect(globals).toContain('background: #7e0000');
+    expect(globals).toContain('min-height: 4rem');
+    expect(globals).toContain('box-sizing: border-box');
+    expect(globals).toContain('text-decoration: none');
+    expect(globals).not.toContain('.cps-main-menu-icon,\n.cps-main-menu-mobile-link');
+    expect(globals).not.toContain('.cps-main-menu-icon {\n  align-items: center');
+  });
+
+  it('keeps login remembered-email state hydration-safe', () => {
+    const login = source('src/app/autenticacao/page.tsx');
+
+    expect(login).toContain("useState('')");
+    expect(login).toContain('useState(false)');
+    expect(login).toContain('setRememberedEmail(storedEmail)');
+    expect(login).toContain('setRememberUser(Boolean(storedEmail))');
+    expect(login).not.toContain('useState(readRememberedEmail)');
+    expect(login).not.toContain('useState(() => Boolean(readRememberedEmail()))');
+  });
+
+  it('allows admins through role-prefixed client pages by using hierarchical permissions', () => {
+    const mediatorAssignments = source('src/app/mediador/atribuicoes/page.tsx');
+    const mediatorReview = source('src/app/mediador/analise/[id]/page.tsx');
+    const studentAssignments = source('src/app/estudante/atribuicoes/page.tsx');
+
+    expect(mediatorAssignments).toContain('hasPermission');
+    expect(mediatorAssignments).toContain("canAccessAssignments = hasPermission('mediador')");
+    expect(mediatorAssignments).not.toContain("toLowerCase() === 'mediador'");
+    expect(mediatorAssignments).not.toContain("!== 'mediador'");
+
+    expect(mediatorReview).toContain('hasPermission');
+    expect(mediatorReview).toContain("canReviewIdeas = hasPermission('mediador')");
+    expect(mediatorReview).not.toContain("toLowerCase() !== 'mediador'");
+
+    expect(studentAssignments).toContain('hasPermission');
+    expect(studentAssignments).toContain("canAccessAssignments = hasPermission('estudante')");
+    expect(studentAssignments).not.toContain("toLowerCase() === 'estudante'");
+  });
+
+  it('restores the landing hero background and hides project tracking from guests', () => {
+    const landing = source('src/app/page.tsx');
+
+    expect(landing).toContain('/images/landing-screen-image.avif');
+    expect(landing).not.toContain('images.unsplash.com');
+    expect(landing).toContain('bg-cover');
+    expect(landing).toContain('{user && (');
+    expect(landing).toContain('Acompanhar projetos');
+    expect(landing).toContain('justify-center');
+    expect(landing).toContain('mx-auto sm:mx-0');
+  });
+
+  it('saves profile through the authenticated backend route without the temporary role dropdown', () => {
+    const profile = source('src/app/perfil/page.tsx');
+
+    expect(profile).toContain('Salvar alterações');
+    expect(profile).toContain('onSave');
+    expect(profile).toContain('/auth/register/');
+    expect(profile).toContain('phoneIsWhats');
+    expect(profile).not.toContain('/api/user-profile/');
+    expect(profile).not.toContain('Perfil(PROVISÓRIO)');
+    expect(profile).not.toContain('id="role"');
+    expect(profile).not.toContain('setEditingRole');
+    expect(profile).not.toContain('role:');
+  });
+
+  it('uses white textareas and non-hover disabled fields in proposal form steps', () => {
+    const improvement = source('src/presentation/components/organisms/form-steps/ImprovementDetailsStep.tsx');
+    const contact = source('src/presentation/components/organisms/form-steps/ContactInfoStep.tsx');
+    const input = source('src/presentation/components/atoms/Input.tsx');
+
+    expect(improvement).toContain('bg-white');
+    expect(contact).toContain('bg-white');
+    expect(contact).toContain('disabled={true}');
+    expect(input).toContain("disabled ? 'border-[var(--cps-gray-light)]' : 'border-[var(--cps-gray-light)] hover:border-[var(--cps-blue-base)]'");
+  });
+
+  it('adds hover animation to the proposal back button', () => {
+    const page = source('src/app/submeter-proposta/page.tsx');
+
+    expect(page).toContain('hover:-translate-x-0.5');
+    expect(page).toContain('transition-all');
+  });
+
+  it('uses different status filter options for proposals and projects', () => {
+    const page = source('src/app/acompanhar-projetos/page.tsx');
+    const schema = source('src/domain/projects/schemas/filters.schema.ts');
+
+    expect(schema).toContain('proposalStatusEnum');
+    expect(schema).toContain('projectStatusEnum');
+    expect(page).toContain('visibleActiveTab === \'projects\' ? projectStatusConfig : proposalStatusConfig');
+    expect(page).toContain('isSocietyUser');
+    expect(page).toContain('isStudentUser');
+    expect(page).toContain("canListAllProposals = hasPermission('mediador')");
+    expect(page).toContain("forcedProposalStatus = isStudentUser ? 'aprovada' : undefined");
+    expect(page).toContain("pageTitle = isSocietyUser ? 'Minhas propostas' : 'Ver propostas'");
+  });
+
+  it('removes auth side red band, centers forms, remembers only email, and toggles passwords', () => {
+    const aside = source('src/presentation/components/organisms/LoginAside.tsx');
+    const login = source('src/app/autenticacao/page.tsx');
+    const register = source('src/app/cadastro/usuario/page.tsx');
+
+    expect(aside).not.toContain('bg-[var(--cps-red-base)]');
+    expect(login).toContain('mx-auto');
+    expect(register).toContain('mx-auto');
+    expect(login).toContain('rememberedEmail');
+    expect(login).toContain('localStorage.setItem');
+    expect(login).toContain('showPassword');
+    expect(register).toContain('showPassword');
+    expect(register).toContain('showConfirmPassword');
+  });
+
+  it('calls the admin users API route used by the backend', () => {
+    const hook = source('src/presentation/hooks/useAdminUsers.ts');
+
+    expect(hook).toContain("'/users'");
+    expect(hook).toContain('`/users/${id}`');
+  });
+});

@@ -1,35 +1,27 @@
 'use client';
 import Image from "next/image";
-import { Button } from "../atoms/Button";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useAuth } from "@/presentation/hooks/useAuth";
 import { ChevronDown, User, LogOut, Settings, Menu, X } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 
 export const Header = () => {
   const { user, logout, isAuthenticated, hasPermission } = useAuth();
+  const pathname = usePathname();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const isCommunityUser = (user?.user_metadata?.role ?? user?.role ?? '').toLowerCase() === 'comunidade';
+  const isHomePage = pathname === '/';
   const navigationLinks = [
-    isAuthenticated && isCommunityUser
-      ? { href: '/submeter-proposta', label: 'Submeter Proposta' }
+    isAuthenticated
+      ? { href: '/acompanhar-projetos', label: 'Propostas' }
       : null,
-    isAuthenticated && isCommunityUser
-      ? { href: '/minhas-propostas', label: 'Minhas Propostas' }
-      : null,
-    isAuthenticated && hasPermission('mediador')
-      ? { href: '/acompanhar-projetos', label: 'Acompanhar Projetos' }
-      : null,
-    isAuthenticated && hasPermission('mediador')
+    isAuthenticated && (hasPermission('admin') || hasPermission('mediador'))
       ? { href: '/mediador/atribuicoes', label: 'Atribuir Grupos' }
-      : null,
-    isAuthenticated && hasPermission('estudante') && !hasPermission('mediador')
-      ? { href: '/estudante/atribuicoes', label: 'Minhas Atribuições' }
       : null,
     isAuthenticated && hasPermission('admin')
       ? { href: '/admin/usuarios', label: 'Administração' }
@@ -58,10 +50,22 @@ export const Header = () => {
   }, []);
 
   return (
-    <header ref={headerRef} className="relative bg-[var(--cps-red-base)] text-white shadow-[var(--cps-shadow-1)]">
-      <div className="flex items-center justify-between gap-2 px-4 py-3 md:gap-3 md:px-6">
-        <div className="flex min-w-0 items-center gap-8">
-          <Link href="/" className="flex min-w-0 items-center gap-3">
+    <header ref={headerRef} className={`${isHomePage ? 'relative z-50' : 'sticky top-0 z-50'} bg-[var(--cps-red-base)] text-white shadow-[var(--cps-shadow-1)]`}>
+      <div className="flex min-h-16 items-stretch justify-between gap-2 px-4 md:gap-3 md:px-6">
+        <div className="flex min-w-0 items-stretch gap-6">
+          {navigationLinks.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
+              className="cps-main-menu-icon order-first p-1.5 md:hidden"
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-navigation"
+              aria-label={isMobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+            >
+              {isMobileMenuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+            </button>
+          )}
+          <Link href="/" className="flex min-w-0 items-center gap-3 py-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[var(--cps-red-base)] sm:h-10 sm:w-10 sm:text-sm">
               CPS
             </span>
@@ -76,9 +80,9 @@ export const Header = () => {
           </Link>
 
           {navigationLinks.length > 0 && (
-            <nav className="hidden items-center gap-6 md:flex">
+            <nav className="cps-main-menu hidden md:flex">
               {navigationLinks.map((link) => (
-                <Link key={link.href} href={link.href} className="text-sm font-medium text-white/90 transition-colors hover:text-[var(--cps-blue-highlight)]">
+                <Link key={link.href} href={link.href} className="cps-main-menu-link">
                   {link.label}
                 </Link>
               ))}
@@ -86,20 +90,7 @@ export const Header = () => {
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          {navigationLinks.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
-              className="rounded-full p-2 transition-colors hover:bg-[var(--cps-red-dark-10)] focus:outline-none focus:ring-2 focus:ring-[var(--cps-blue-highlight)] md:hidden"
-              aria-expanded={isMobileMenuOpen}
-              aria-controls="mobile-navigation"
-              aria-label={isMobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
-            >
-              {isMobileMenuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
-            </button>
-          )}
-
+        <div className="flex shrink-0 items-stretch">
           {isAuthenticated && user ? (
             <div className="relative" ref={dropdownRef}>
               <button
@@ -107,7 +98,7 @@ export const Header = () => {
                   setIsDropdownOpen(!isDropdownOpen);
                   setIsMobileMenuOpen(false);
                 }}
-                className="flex items-center gap-2 rounded-[30px] px-3 py-2 transition-colors hover:bg-[var(--cps-red-dark-10)] focus:outline-none focus:ring-2 focus:ring-[var(--cps-blue-highlight)]"
+                className="cps-main-menu-user"
                 aria-expanded={isDropdownOpen}
                 aria-haspopup="true"
               >
@@ -157,23 +148,23 @@ export const Header = () => {
                 </div>
               )}
             </div>
-          ) : (
-            <Link href="/autenticacao">
-              <Button label="Login" onClick={() => { }} variant="secondary" size="small" className="sm:px-5 sm:py-2.5 sm:text-base" />
+          ) : !isAuthenticated ? (
+            <Link href="/autenticacao" className="cps-main-menu-login">
+              Login
             </Link>
-          )}
+          ) : null}
         </div>
       </div>
 
       {isMobileMenuOpen && navigationLinks.length > 0 && (
-        <nav id="mobile-navigation" className="border-t border-white/20 bg-[var(--cps-red-base)] px-4 py-3 shadow-[var(--cps-shadow-1)] md:hidden">
+        <nav id="mobile-navigation" className="border-t bg-[var(--cps-red-base)] px-4 py-3 shadow-[var(--cps-shadow-1)] md:hidden">
           <div className="flex flex-col gap-1">
             {navigationLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="rounded-[30px] px-3 py-2 text-sm font-medium transition-colors hover:bg-[var(--cps-red-dark-10)] hover:text-white"
+                className="cps-main-menu-mobile-link"
               >
                 {link.label}
               </Link>

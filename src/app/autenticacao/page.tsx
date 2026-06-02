@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,19 +9,45 @@ import Link from "next/link";
 import { useAuth } from "@/presentation/hooks/useAuth";
 import { loginSchema, LoginSchema } from '@/domain/auth/schemas/login.schema';
 import { useMutation } from '@tanstack/react-query';
+import { Eye, EyeOff } from 'lucide-react';
+
+const rememberedEmailKey = 'conecta-fatec-remembered-email';
+
+const readRememberedEmail = () => {
+    if (typeof window === 'undefined') {
+        return '';
+    }
+
+    return localStorage.getItem(rememberedEmailKey) ?? '';
+};
 
 export default function LoginPage () {
     const router = useRouter();
     const { login } = useAuth();
     const [authError, setAuthError] = useState<string | null>(null);
+    const [rememberedEmail, setRememberedEmail] = useState('');
+    const [rememberUser, setRememberUser] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
 
-    const { register, handleSubmit, setError, formState: { errors } } = useForm({
+    const { register, handleSubmit, setError, setValue, formState: { errors } } = useForm({
         resolver: zodResolver(loginSchema),
         defaultValues: {
             email: '',
             password: ''
         }
     });
+
+    useEffect(() => {
+        queueMicrotask(() => {
+            const storedEmail = readRememberedEmail();
+            setRememberedEmail(storedEmail);
+            setRememberUser(Boolean(storedEmail));
+
+            if (storedEmail) {
+                setValue('email', storedEmail);
+            }
+        });
+    }, [setValue]);
 
     const loginMutation = useMutation({
         mutationFn: login,
@@ -39,6 +65,14 @@ export default function LoginPage () {
     });
 
     const onSubmit = async (data: LoginSchema) => {
+        if (rememberUser) {
+            localStorage.setItem(rememberedEmailKey, data.email);
+            setRememberedEmail(data.email);
+        } else {
+            localStorage.removeItem(rememberedEmailKey);
+            setRememberedEmail('');
+        }
+
         loginMutation.mutate(data);
     };
 
@@ -46,7 +80,7 @@ export default function LoginPage () {
         <main className="flex min-h-screen">
             <LoginAside />
             <section className="w-full md:w-1/2 flex items-center justify-center p-8 bg-[var(--cps-silver-base)]">
-                <div className="w-full max-w-md">
+                <div className="mx-auto w-full max-w-md">
                     <div className="cps-card p-8">
                         <header className="mb-8">
                             <h2 className="text-2xl font-bold text-[var(--cps-blue-base)] mb-2">Login</h2>
@@ -75,24 +109,43 @@ export default function LoginPage () {
                                 error={errors.email?.message}
                             />
 
-                            <Input
-                                label="Senha"
-                                id="password"
-                                type="password"
-                                placeholder="Digite sua senha"
-                                required={true}
-                                {...register('password')}
-                                error={errors.password?.message}
-                            />
+                            <div className="relative">
+                                <Input
+                                    label="Senha"
+                                    id="password"
+                                    type={showPassword ? 'text' : 'password'}
+                                    placeholder="Digite sua senha"
+                                    required={true}
+                                    {...register('password')}
+                                    error={errors.password?.message}
+                                    className="pr-12"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword((isVisible) => !isVisible)}
+                                    className="absolute right-3 top-9 rounded-full p-1 text-[var(--cps-gray-text)] transition-colors hover:text-[var(--cps-blue-base)]"
+                                    aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                                >
+                                    {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                                </button>
+                            </div>
 
                             <div className="flex items-center justify-between">
                                 <label className="flex items-center">
                                     <input 
                                         type="checkbox" 
+                                        checked={rememberUser}
+                                        onChange={(event) => setRememberUser(event.target.checked)}
+                                        aria-describedby={rememberedEmail ? 'remembered-email-desc' : undefined}
                                         className="h-4 w-4 text-[var(--cps-red-base)] focus:ring-[var(--cps-blue-highlight)] border-[var(--cps-gray-light)] rounded"
                                     />
                                     <span className="ml-2 text-sm text-[var(--cps-gray-text)]">Lembre-se de mim</span>
                                 </label>
+                                {rememberedEmail && (
+                                    <span id="remembered-email-desc" className="sr-only">
+                                        Email lembrado: {rememberedEmail}
+                                    </span>
+                                )}
                                 <a href="/esqueci-senha" className="text-sm text-[var(--cps-blue-base)] hover:text-[var(--cps-blue-text-hover)] underline">
                                     Esqueceu a senha?
                                 </a>

@@ -116,7 +116,7 @@ export const ContactInfoStep = ({ formData, errors, onChange, onToggle, hasPhone
                 onChange={onChange('contact', 'details')}
                 placeholder="Preferências de horário, melhor meio de contato, etc."
                 rows={3}
-                className="w-full px-4 py-3 border border-[var(--cps-gray-light)] rounded-[30px] focus:ring-2 focus:ring-[var(--cps-blue-highlight)] focus:border-[var(--cps-blue-base)] outline-none transition-colors"
+                className="w-full px-4 py-3 border border-[var(--cps-gray-light)] rounded-[30px] bg-white focus:ring-2 focus:ring-[var(--cps-blue-highlight)] focus:border-[var(--cps-blue-base)] outline-none transition-colors"
                 aria-describedby="contact-details-help"
             />
             <p id="contact-details-help" className="sr-only">

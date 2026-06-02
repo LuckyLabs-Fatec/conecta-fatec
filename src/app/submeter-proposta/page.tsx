@@ -235,7 +235,7 @@ export default function SuggestImprovementPage() {
                                 type="button"
                                 onClick={prevStep}
                                 disabled={currentStep === 1}
-                                className="flex items-center gap-2 px-6 py-3 border border-[var(--cps-gray-light)] rounded-[30px] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[var(--cps-silver-base)] transition-colors"
+                                className="flex items-center gap-2 px-6 py-3 border border-[var(--cps-gray-light)] rounded-[30px] disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-x-0.5 hover:bg-[var(--cps-silver-base)] transition-all"
                             >
                                 <ChevronLeft size={16} />
                                 Anterior

@@ -114,3 +114,66 @@ body.a11y-high-contrast a {
   outline: none;
   box-shadow: 0 0 0 3px rgba(0, 193, 207, 0.35);
 }
+
+.cps-main-menu {
+  align-items: stretch;
+}
+
+.cps-main-menu-link,
+.cps-main-menu-user,
+.cps-main-menu-login,
+.cps-main-menu-mobile-link {
+  align-items: center;
+  background: #b20000;
+  box-sizing: border-box;
+  color: #ffffff;
+  display: flex;
+  font-weight: 600;
+  justify-content: center;
+  min-height: 4rem;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.cps-main-menu-link:hover,
+.cps-main-menu-link:focus-visible,
+.cps-main-menu-user:hover,
+.cps-main-menu-user:focus-visible,
+.cps-main-menu-login:hover,
+.cps-main-menu-login:focus-visible,
+.cps-main-menu-icon:hover,
+.cps-main-menu-icon:focus-visible,
+.cps-main-menu-mobile-link:hover,
+.cps-main-menu-mobile-link:focus-visible {
+  background: #7e0000;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.cps-main-menu-icon {
+  background: #b20000;
+  color: #ffffff;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.cps-main-menu-link {
+  font-size: 0.875rem;
+  height: 100%;
+  padding: 0 1rem;
+  text-transform: uppercase;
+}
+
+.cps-main-menu-user,
+.cps-main-menu-login {
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0 0.75rem;
+}
+
+
+.cps-main-menu-mobile-link {
+  font-size: 0.875rem;
+  padding: 0.75rem;
+  text-transform: uppercase;
+}

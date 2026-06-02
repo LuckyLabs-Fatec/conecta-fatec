@@ -4,8 +4,9 @@ import { User } from 'lucide-react';
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Header, useToast, MaskedInput, type MaskConfig } from "@/presentation/components";
-import http from '@/presentation/lib/http';
 import { useAuth } from "@/presentation/hooks/useAuth";
+import { readAuthCookie, writeAuthCookie } from "@/presentation/lib/auth-session";
+import http from '@/presentation/lib/http';
 
 const phoneMaskConfig: MaskConfig = {
   pattern: (value: string) => {
@@ -24,7 +25,6 @@ export default function PerfilPage() {
   const [editingAvatar, setEditingAvatar] = useState<string | null>(null);
   const [editingPhone, setEditingPhone] = useState<string | null>(null);
   const [editingPhoneIsWhatsapp, setEditingPhoneIsWhatsapp] = useState<boolean | null>(null);
-  const [editingRole, setEditingRole] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [largeFont, setLargeFont] = useState(false);
   const [highContrast, setHighContrast] = useState(false);
@@ -39,7 +39,6 @@ export default function PerfilPage() {
   const editingAvatarValue = editingAvatar ?? user?.user_metadata.avatar ?? '';
   const editingPhoneValue = editingPhone ?? user?.user_metadata.phone ?? '';
   const editingPhoneIsWhatsappValue = editingPhoneIsWhatsapp ?? user?.user_metadata.phone_is_whats ?? false;
-  const editingRoleValue = editingRole ?? user?.user_metadata.role ?? '';
 
   if (isLoading || !isAuthenticated || !user) {
     return null;
@@ -84,13 +83,29 @@ export default function PerfilPage() {
   const onSave = async () => {
     setIsSaving(true);
     try {
-      await http.put(`/api/user-profile/${user?.id as string}`, {
+      const response = await http.patch(`/auth/register/${user.id}`, {
         name: editingNameValue,
         avatar: editingAvatarValue,
         phone: editingPhoneValue,
-        phone_is_whats: editingPhoneIsWhatsappValue,
-        role: editingRoleValue,
+        phoneIsWhats: editingPhoneIsWhatsappValue,
       });
+
+      const session = readAuthCookie();
+      if (session) {
+        writeAuthCookie({
+          ...session,
+          user: {
+            ...session.user,
+            user_metadata: {
+              ...session.user.user_metadata,
+              name: response.data.name ?? editingNameValue,
+              avatar: response.data.avatar ?? editingAvatarValue,
+              phone: response.data.phone ?? editingPhoneValue,
+              phone_is_whats: response.data.phoneIsWhats ?? editingPhoneIsWhatsappValue,
+            },
+          },
+        });
+      }
 
       show({ kind: 'success', message: 'Perfil atualizado com sucesso!' });
     } catch (error: unknown) {
@@ -165,22 +180,6 @@ export default function PerfilPage() {
               </div>
 
               <div className="md:col-span-2">
-                <label htmlFor="role" className="text-xs text-[var(--cps-gray-text)]">Perfil(PROVISÓRIO)</label>
-                <select
-                  id="role"
-                  value={editingRoleValue}
-                  onChange={(e) => setEditingRole(e.target.value)}
-                  className="mt-1 w-full px-3 py-2 border rounded-[30px] bg-white"
-                >
-                  <option value="comunidade">Comunidade</option>
-                  <option value="estudante">Estudante</option>
-                  <option value="mediador">Mediador</option>
-                  <option value="coordenador">Coordenação</option>
-                  <option value="admin">Admin</option>
-                </select>
-              </div>
-
-              <div className="md:col-span-2">
                 <label htmlFor="avatar" className="text-xs text-[var(--cps-gray-text)]">URL do Avatar</label>
                 <input
                   id="avatar"
@@ -196,7 +195,12 @@ export default function PerfilPage() {
           </section>
 
           <div className="mt-4 flex gap-3">
-            <button onClick={onSave} disabled={isSaving} className="rounded px-4 py-2 bg-[var(--palette-red-600)] text-white hover:bg-[var(--palette-red-700)] disabled:opacity-50 disabled:cursor-not-allowed">
+            <button
+              type="button"
+              onClick={onSave}
+              disabled={isSaving}
+              className="rounded px-4 py-2 bg-[var(--palette-red-600)] text-white hover:bg-[var(--palette-red-700)] disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               {isSaving ? 'Salvando...' : 'Salvar alterações'}
             </button>
           </div>

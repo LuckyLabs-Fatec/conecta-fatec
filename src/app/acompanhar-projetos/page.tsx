@@ -18,23 +18,34 @@ import { DashboardTabs } from "@/presentation/components/organisms/DashboardTabs
 import { useAuth } from "@/presentation/hooks/useAuth";
 import { useProjectsDashboard } from "@/presentation/hooks/useProjectsDashboard";
 
-const statusConfig: Record<ProjectStatus, { label: string }> = {
+const projectStatusConfig: Partial<Record<ProjectStatus, { label: string }>> = {
     em_analise: { label: 'Em Análise' },
     em_desenvolvimento: { label: 'Em Desenvolvimento' },
     testando: { label: 'Testando' },
     concluido: { label: 'Concluído' },
     suspenso: { label: 'Suspenso' },
-    aprovado: { label: 'Aprovado' },
-    rejeitado: { label: 'Rejeitado' },
-    aguardando_revisao: { label: 'Aguardando Revisão' },
     pendente: { label: 'Pendente' },
+};
+
+const proposalStatusConfig: Record<ProposalStatus, { label: string }> = {
+    pendente: { label: 'Pendente' },
+    em_analise: { label: 'Em Análise' },
+    aprovada: { label: 'Aprovada' },
+    rejeitada: { label: 'Rejeitada' },
+    aguardando_info: { label: 'Aguardando Informações' },
+    atribuida: { label: 'Atribuída' },
 };
 
 export default function ProjectsPage() {
     const { user, isLoading: isAuthLoading, hasPermission } = useAuth();
     const { show } = useToast();
+    const userRole = (user?.user_metadata?.role ?? user?.role ?? '').toLowerCase();
+    const isSocietyUser = userRole === 'comunidade';
+    const isStudentUser = userRole === 'estudante';
     const canListProjects = hasPermission('estudante');
-    const canListAllProposals = hasPermission('estudante');
+    const canListAllProposals = hasPermission('mediador');
+    const forcedProposalStatus = isStudentUser ? 'aprovada' : undefined;
+    const pageTitle = isSocietyUser ? 'Minhas propostas' : 'Ver propostas';
     const [activeTab, setActiveTab] = useState<'proposals' | 'projects'>(() =>
         canListProjects ? 'projects' : 'proposals',
     );
@@ -70,13 +81,13 @@ export default function ProjectsPage() {
     } = useProjectsDashboard({
         activeTab: visibleActiveTab,
         canListProjects,
-        canListAllProposals,
+        canListAllProposals: canListAllProposals || isStudentUser,
         enabled: !isAuthLoading,
         hasUser: Boolean(user),
         page,
         pageSize,
         search: filters.search ?? '',
-        status: filters.status ?? '',
+        status: visibleActiveTab === 'proposals' ? forcedProposalStatus ?? filters.status ?? '' : filters.status ?? '',
     });
 
     useEffect(() => {
@@ -153,20 +164,24 @@ export default function ProjectsPage() {
                     <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                         <div>
                             <h1 className="text-3xl font-bold text-[var(--cps-blue-base)] mb-2">
-                                Acompanhar Projetos
+                                {pageTitle}
                             </h1>
                             <p className="text-[var(--cps-gray-text)]">
-                                Gerencie propostas e acompanhe o desenvolvimento dos projetos.
+                                {isSocietyUser
+                                    ? 'Acompanhe suas propostas enviadas e os projetos em andamento.'
+                                    : 'Veja propostas disponíveis e acompanhe o desenvolvimento dos projetos.'}
                             </p>
                         </div>
 
-                        <Link
-                            href="/submeter-proposta"
-                            className="inline-flex items-center justify-center gap-2 rounded-[30px] bg-[var(--cps-blue-base)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--cps-blue-title-hover)] focus:outline-none focus:ring-2 focus:ring-[var(--cps-blue-title-hover)] focus:ring-offset-2 md:mt-1"
-                        >
-                            <Plus size={18} />
-                            Nova proposta
-                        </Link>
+                        {isSocietyUser && (
+                            <Link
+                                href="/submeter-proposta"
+                                className="inline-flex items-center justify-center gap-2 rounded-[30px] bg-[var(--cps-blue-base)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--cps-blue-title-hover)] focus:outline-none focus:ring-2 focus:ring-[var(--cps-blue-title-hover)] focus:ring-offset-2 md:mt-1"
+                            >
+                                <Plus size={18} />
+                                Nova proposta
+                            </Link>
+                        )}
                     </div>
 
                     <DashboardTabs
@@ -203,7 +218,7 @@ export default function ProjectsPage() {
                                     className="w-full px-3 py-2 border border-[var(--cps-gray-light)] rounded-[30px] focus:ring-2 focus:ring-[var(--cps-blue-base)] focus:border-[var(--cps-blue-base)] outline-none"
                                 >
                                     <option value="">Todos os status</option>
-                                    {Object.entries(statusConfig).map(([key, config]) => (
+                                    {Object.entries(visibleActiveTab === 'projects' ? projectStatusConfig : proposalStatusConfig).map(([key, config]) => (
                                         <option key={key} value={key}>{config.label}</option>
                                     ))}
                                 </select>

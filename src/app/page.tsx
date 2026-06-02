@@ -14,7 +14,10 @@ export default function LandingPage() {
       <Header />
       <main className="bg-[var(--cps-silver-base)]">
         <section
-          className="relative overflow-hidden bg-white"
+          className="relative overflow-hidden bg-cover bg-center"
+          style={{
+            backgroundImage: "linear-gradient(90deg, rgba(255,255,255,0.80), rgba(255,255,255,0.80)), url('/images/landing-screen-image.avif')",
+          }}
           aria-labelledby="hero-title"
           role="banner"
         >
@@ -31,10 +34,10 @@ export default function LandingPage() {
                   Transforme desafios da comunidade em projetos acadêmicos claros, acompanháveis e conectados à formação dos estudantes.
                 </p>
               </div>
-              <nav className="flex w-full flex-col gap-4 sm:w-auto sm:flex-row sm:flex-wrap" aria-label="Ações principais">
+              <nav className="flex w-full flex-col justify-center gap-4 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-start" aria-label="Ações principais">
                 {(canSuggestIdeas() || !user) && (
                   <>
-                    <Link href="/submeter-proposta">
+                    <Link href="/submeter-proposta" className="mx-auto sm:mx-0">
                       <Button
                         label="Sugira uma ideia de melhoria"
                         onClick={() => { }}
@@ -49,10 +52,12 @@ export default function LandingPage() {
                     </span>
                   </>
                 )}
-                <Link href="/acompanhar-projetos" className="inline-flex w-full items-center justify-center gap-2 rounded-[30px] border border-[var(--cps-blue-base)] bg-white px-7 py-3 text-lg font-medium text-[var(--cps-blue-base)] shadow-[var(--cps-shadow-1)] transition-colors hover:bg-[var(--cps-gray-hover)] sm:w-auto">
-                  Acompanhar projetos
-                  <ArrowRight size={20} aria-hidden="true" />
-                </Link>
+                {user && (
+                  <Link href="/acompanhar-projetos" className="inline-flex w-full items-center justify-center gap-2 rounded-[30px] border border-[var(--cps-blue-base)] bg-white px-7 py-3 text-lg font-medium text-[var(--cps-blue-base)] shadow-[var(--cps-shadow-1)] transition-colors hover:bg-[var(--cps-gray-hover)] sm:w-auto">
+                    Acompanhar projetos
+                    <ArrowRight size={20} aria-hidden="true" />
+                  </Link>
+                )}
               </nav>
             </div>
 

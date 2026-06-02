@@ -41,13 +41,14 @@ interface Idea {
 export default function MediatorReviewPage() {
   const params = useParams();
   const router = useRouter();
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, hasPermission } = useAuth();
   const ideaId = String(params?.id ?? '');
 
   const [idea, setIdea] = useState<Idea | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
+  const canReviewIdeas = hasPermission('mediador');
 
   const form = useForm<ReviewSchema>({
     resolver: zodResolver(reviewSchema),
@@ -57,11 +58,11 @@ export default function MediatorReviewPage() {
 
   useEffect(() => {
     if (!isLoading) {
-      if (!user || (user.role as string)?.toLowerCase() !== 'mediador') {
+      if (!user || !canReviewIdeas) {
         router.push('/');
       }
     }
-  }, [isLoading, user, router]);
+  }, [canReviewIdeas, isLoading, user, router]);
 
   useEffect(() => {
     const load = async () => {

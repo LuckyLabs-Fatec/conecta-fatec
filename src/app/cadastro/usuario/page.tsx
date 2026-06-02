@@ -10,6 +10,7 @@ import Link from "next/link";
 import { registerSchema, RegisterSchema } from '@/domain/auth/schemas/register.schema';
 import { useToast } from "@/presentation/components";
 import { LegalDocumentModal, type LegalDocumentType } from "@/presentation/components/legal/LegalDocumentModal";
+import { Eye, EyeOff } from 'lucide-react';
 
 const phoneMaskConfig: MaskConfig = {
     pattern: (value: string) => {
@@ -25,6 +26,8 @@ export default function RegisterPage() {
     const [isLoading, setIsLoading] = useState(false);
     const [authError, setAuthError] = useState<string | null>(null);
     const [legalDocument, setLegalDocument] = useState<LegalDocumentType | null>(null);
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const { show } = useToast();
 
     const { register, handleSubmit, control, formState: { errors } } = useForm({
@@ -66,7 +69,7 @@ export default function RegisterPage() {
             />
 
             <section className="w-full md:w-1/2 flex items-center justify-center p-8 bg-[var(--cps-silver-base)]">
-                <div className="w-full max-w-md">
+                <div className="mx-auto w-full max-w-md">
                     <div className="cps-card p-8">
                         <header className="mb-8">
                             <h2 className="text-2xl font-bold text-[var(--cps-blue-base)] mb-2">Criar Conta</h2>
@@ -123,26 +126,48 @@ export default function RegisterPage() {
                             />
 
 
-                            <Input
-                                label="Senha"
-                                id="password"
-                                type="password"
-                                placeholder="Digite sua senha"
-                                required={true}
-                                {...register('password')}
-                                error={errors.password?.message}
-                                description="Mínimo 8 caracteres"
-                            />
+                            <div className="relative">
+                                <Input
+                                    label="Senha"
+                                    id="password"
+                                    type={showPassword ? 'text' : 'password'}
+                                    placeholder="Digite sua senha"
+                                    required={true}
+                                    {...register('password')}
+                                    error={errors.password?.message}
+                                    description="Mínimo 8 caracteres"
+                                    className="pr-12"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword((isVisible) => !isVisible)}
+                                    className="absolute right-3 top-16 rounded-full p-1 text-[var(--cps-gray-text)] transition-colors hover:text-[var(--cps-blue-base)]"
+                                    aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                                >
+                                    {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                                </button>
+                            </div>
 
-                            <Input
-                                label="Confirmar senha"
-                                id="confirmPassword"
-                                type="password"
-                                placeholder="Digite novamente sua senha"
-                                required={true}
-                                {...register('confirmPassword')}
-                                error={errors.confirmPassword?.message}
-                            />
+                            <div className="relative">
+                                <Input
+                                    label="Confirmar senha"
+                                    id="confirmPassword"
+                                    type={showConfirmPassword ? 'text' : 'password'}
+                                    placeholder="Digite novamente sua senha"
+                                    required={true}
+                                    {...register('confirmPassword')}
+                                    error={errors.confirmPassword?.message}
+                                    className="pr-12"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowConfirmPassword((isVisible) => !isVisible)}
+                                    className="absolute right-3 top-9 rounded-full p-1 text-[var(--cps-gray-text)] transition-colors hover:text-[var(--cps-blue-base)]"
+                                    aria-label={showConfirmPassword ? 'Ocultar confirmação de senha' : 'Mostrar confirmação de senha'}
+                                >
+                                    {showConfirmPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                                </button>
+                            </div>
 
                             <div className="space-y-4">
                                 <div className="flex items-start gap-3">

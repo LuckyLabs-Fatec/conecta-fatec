@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { assignmentSchema } from './assignment.schema';
-import { projectsFiltersSchema, statusEnum } from './filters.schema';
+import {
+  projectStatusEnum,
+  projectsFiltersSchema,
+  proposalStatusEnum,
+  statusEnum,
+} from './filters.schema';
 
 describe('assignmentSchema', () => {
   const assignment = {
@@ -21,6 +26,22 @@ describe('assignmentSchema', () => {
 
 describe('projectsFiltersSchema', () => {
   it('exports the available statuses', () => {
+    expect(projectStatusEnum).toEqual([
+      'em_analise',
+      'em_desenvolvimento',
+      'testando',
+      'concluido',
+      'suspenso',
+      'pendente',
+    ]);
+    expect(proposalStatusEnum).toEqual([
+      'pendente',
+      'em_analise',
+      'aprovada',
+      'rejeitada',
+      'aguardando_info',
+      'atribuida',
+    ]);
     expect(statusEnum).toEqual([
       'em_analise',
       'em_desenvolvimento',
@@ -28,6 +49,10 @@ describe('projectsFiltersSchema', () => {
       'concluido',
       'suspenso',
       'pendente',
+      'aprovada',
+      'rejeitada',
+      'aguardando_info',
+      'atribuida',
     ]);
   });
 

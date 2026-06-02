@@ -1,5 +1,23 @@
 import { z } from 'zod';
 
+export const projectStatusEnum = [
+  'em_analise',
+  'em_desenvolvimento',
+  'testando',
+  'concluido',
+  'suspenso',
+  'pendente',
+] as const;
+
+export const proposalStatusEnum = [
+  'pendente',
+  'em_analise',
+  'aprovada',
+  'rejeitada',
+  'aguardando_info',
+  'atribuida',
+] as const;
+
 export const statusEnum = [
   'em_analise',
   'em_desenvolvimento',
@@ -7,6 +25,10 @@ export const statusEnum = [
   'concluido',
   'suspenso',
   'pendente',
+  'aprovada',
+  'rejeitada',
+  'aguardando_info',
+  'atribuida',
 ] as const;
 
 const SelectWithEmpty = <T extends readonly [string, ...string[]]>(values: T) =>
