@@ -3,6 +3,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { COLOR_VISION_MODES } from '@/presentation/lib/accessibility';
 import { AccessibilityProvider } from '@/presentation/providers/AccessibilityProvider';
 import { AccessibilityPanel } from './AccessibilityPanel';
 
@@ -67,6 +68,17 @@ describe('AccessibilityPanel in the browser', () => {
     expect(selects[0].id).not.toBe(selects[1].id);
     expect(labels[0].htmlFor).toBe(selects[0].id);
     expect(labels[1].htmlFor).toBe(selects[1].id);
+  });
+
+  it('renders exactly the shared color vision modes', () => {
+    render(<AccessibilityPanel />);
+
+    const optionValues = Array.from(
+      container.querySelectorAll<HTMLOptionElement>('select option'),
+      (option) => option.value,
+    );
+
+    expect(optionValues).toEqual([...COLOR_VISION_MODES]);
   });
 
   it('synchronizes preference changes and emits concise notifications', () => {

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { COLOR_VISION_FILTER_MODES } from '@/presentation/lib/accessibility';
 
 const source = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
 
@@ -193,10 +194,10 @@ describe('mudancas frontend contracts', () => {
     expect(panel).toContain('id={colorVisionModeId}');
     expect(panel).toContain('value={colorVisionMode}');
     expect(panel).toContain('onChange={onColorVisionModeChange}');
-    expect(panel).toContain("{ value: 'none'");
-    expect(panel).toContain("{ value: 'protanopia'");
-    expect(panel).toContain("{ value: 'deuteranopia'");
-    expect(panel).toContain("{ value: 'tritanopia'");
+    expect(panel).toContain('COLOR_VISION_MODES');
+    expect(panel).toContain('const COLOR_VISION_LABELS: Record<ColorVisionMode, string>');
+    expect(panel).toContain('const COLOR_VISION_OPTIONS = COLOR_VISION_MODES.map((value) => ({');
+    expect(panel).toContain('label: COLOR_VISION_LABELS[value]');
     expect(panel).toContain('setColorVisionMode(mode)');
     expect(panel).toContain('onClick={onRestoreDefaults}');
     expect(panel).toContain('restoreDefaults,');
@@ -216,6 +217,7 @@ describe('mudancas frontend contracts', () => {
     const settings = source('src/app/configuracoes/page.tsx');
     const profile = source('src/app/perfil/page.tsx');
     const globals = source('src/app/globals.css');
+    const provider = source('src/presentation/providers/AccessibilityProvider.tsx');
 
     expect(layout).toContain('AccessibilityProvider');
     expect(layout).toContain('AccessibilityBootstrapScript');
@@ -245,6 +247,9 @@ describe('mudancas frontend contracts', () => {
     expect(profile).not.toContain('onToggleLargeFont');
     expect(profile).not.toContain('onToggleHighContrast');
 
+    expect(globals).toMatch(/body \{[^}]*font-size: 1rem;[^}]*\}/);
+    expect(globals).toContain('html.a11y-large-font {\n  font-size: 112.5%;');
+
     expect(globals).toContain(
       'html.a11y-color-vision-protanopia {\n  filter: url("#a11y-filter-protanopia");\n}',
     );
@@ -254,6 +259,12 @@ describe('mudancas frontend contracts', () => {
     expect(globals).toContain(
       'html.a11y-color-vision-tritanopia {\n  filter: url("#a11y-filter-tritanopia");\n}',
     );
+    expect(
+      Array.from(globals.matchAll(/html\.a11y-color-vision-([\w-]+) \{/g), ([, mode]) => mode),
+    ).toEqual([...COLOR_VISION_FILTER_MODES]);
+    expect(
+      Array.from(provider.matchAll(/<filter id="a11y-filter-([\w-]+)">/g), ([, mode]) => mode),
+    ).toEqual([...COLOR_VISION_FILTER_MODES]);
 
     expect(bootstrap).toContain('ACCESSIBILITY_CLASSES');
     expect(bootstrap).toContain('ACCESSIBILITY_STORAGE_KEYS');

@@ -1,19 +1,27 @@
 'use client';
 
 import { type ChangeEvent, useId } from 'react';
-import type { ColorVisionMode } from '@/presentation/lib/accessibility';
+import {
+  COLOR_VISION_MODES,
+  type ColorVisionMode,
+} from '@/presentation/lib/accessibility';
 import { useAccessibility } from '@/presentation/providers/AccessibilityProvider';
 
 interface AccessibilityPanelProps {
   onPreferenceChange?: (message: string) => void;
 }
 
-const COLOR_VISION_OPTIONS: Array<{ value: ColorVisionMode; label: string }> = [
-  { value: 'none', label: 'Desativado' },
-  { value: 'protanopia', label: 'Protanopia' },
-  { value: 'deuteranopia', label: 'Deuteranopia' },
-  { value: 'tritanopia', label: 'Tritanopia' },
-];
+const COLOR_VISION_LABELS: Record<ColorVisionMode, string> = {
+  none: 'Desativado',
+  protanopia: 'Protanopia',
+  deuteranopia: 'Deuteranopia',
+  tritanopia: 'Tritanopia',
+};
+
+const COLOR_VISION_OPTIONS = COLOR_VISION_MODES.map((value) => ({
+  value,
+  label: COLOR_VISION_LABELS[value],
+}));
 
 export function AccessibilityPanel({ onPreferenceChange }: AccessibilityPanelProps) {
   const colorVisionModeId = useId();
