@@ -13,6 +13,7 @@ export { Pagination } from './molecules/Pagination';
 export type { PaginationProps } from './molecules/Pagination';
 
 // Organisms
+export { AccessibilityPanel } from './organisms/AccessibilityPanel';
 export { Header } from './organisms/Header';
 export { LoginAside } from './organisms/LoginAside';
 

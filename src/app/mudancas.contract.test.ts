@@ -165,4 +165,18 @@ describe('mudancas frontend contracts', () => {
     expect(vlibras).toContain('VLibrasErrorBoundary');
     expect(vlibras).toContain('getDerivedStateFromError');
   });
+
+  it('provides one reusable accessibility preferences panel', () => {
+    const panel = source('src/presentation/components/organisms/AccessibilityPanel.tsx');
+
+    expect(panel).toContain('Fonte grande');
+    expect(panel).toContain('Alto contraste');
+    expect(panel).toContain('Modo de daltonismo');
+    expect(panel).toContain('Desativado');
+    expect(panel).toContain('Protanopia');
+    expect(panel).toContain('Deuteranopia');
+    expect(panel).toContain('Tritanopia');
+    expect(panel).toContain('Restaurar padrão');
+    expect(panel).toContain('useAccessibility');
+  });
 });
