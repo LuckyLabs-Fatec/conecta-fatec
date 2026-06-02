@@ -44,6 +44,7 @@ describe('accessibility preferences in the browser', () => {
     expect(document.body.classList.contains('a11y-high-contrast')).toBe(false);
     expect(document.body.classList.contains('a11y-color-vision-protanopia')).toBe(false);
     expect(document.body.classList.contains('a11y-color-vision-tritanopia')).toBe(true);
+    expect(localStorage.getItem('a11y-large-font')).toBe('1');
     expect(localStorage.getItem('a11y-color-vision')).toBe('tritanopia');
   });
 
