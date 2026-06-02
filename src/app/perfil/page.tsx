@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Header, useToast, MaskedInput, type MaskConfig } from "@/presentation/components";
 import { useAuth } from "@/presentation/hooks/useAuth";
+import { AVATAR_URL_ERROR_MESSAGE, isAllowedAvatarUrl } from "@/presentation/lib/avatar-url";
 import { readAuthCookie, writeAuthCookie } from "@/presentation/lib/auth-session";
 import http from '@/presentation/lib/http';
 
@@ -35,6 +36,10 @@ export default function PerfilPage() {
     }
   }, [isLoading, isAuthenticated, router]);
 
+  useEffect(() => {
+    queueMicrotask(() => setAvatarError(false));
+  }, [user?.user_metadata.avatar]);
+
   const editingNameValue = editingName ?? user?.user_metadata.name ?? '';
   const editingAvatarValue = editingAvatar ?? user?.user_metadata.avatar ?? '';
   const editingPhoneValue = editingPhone ?? user?.user_metadata.phone ?? '';
@@ -43,6 +48,11 @@ export default function PerfilPage() {
   if (isLoading || !isAuthenticated || !user) {
     return null;
   }
+
+  const avatarUrl = user.user_metadata.avatar ?? '';
+  const canRenderAvatar = Boolean(avatarUrl)
+    && isAllowedAvatarUrl(avatarUrl)
+    && !avatarError;
 
   const onCopyEmail = async () => {
     if (!user.email) {
@@ -81,6 +91,11 @@ export default function PerfilPage() {
   };
 
   const onSave = async () => {
+    if (!isAllowedAvatarUrl(editingAvatarValue)) {
+      show({ kind: 'error', message: AVATAR_URL_ERROR_MESSAGE });
+      return;
+    }
+
     setIsSaving(true);
     try {
       const response = await http.patch(`/auth/register/${user.id}`, {
@@ -125,13 +140,13 @@ export default function PerfilPage() {
 
           <section className="bg-white border rounded-[30px] shadow-[var(--cps-shadow-1)] p-6 flex flex-col md:flex-row gap-6">
             <div className="flex-shrink-0">
-              {user.user_metadata.avatar && !avatarError ? (
+              {canRenderAvatar ? (
                 <Image
-                  src={user.user_metadata.avatar}
+                  src={avatarUrl}
                   alt={`Avatar de ${user.user_metadata.name ?? 'Usuário'}`}
                   width={96}
                   height={96}
-                  className="rounded-full border"
+                  className="rounded-full border object-cover"
                   onError={() => setAvatarError(true)}
                 />
               ) : (
@@ -185,9 +200,13 @@ export default function PerfilPage() {
                   id="avatar"
                   value={editingAvatarValue}
                   onChange={(e) => setEditingAvatar(e.target.value)}
-                  placeholder="https://..."
+                  placeholder="https://i.imgur.com/exemplo.jpg"
                   className="mt-1 w-full px-3 py-2 border rounded-[30px]"
+                  aria-describedby="avatar-help"
                 />
+                <p id="avatar-help" className="mt-1 text-xs text-[var(--cps-gray-text)]">
+                  Cole uma URL direta do Imgur. Exemplo: https://i.imgur.com/abc123.jpg
+                </p>
               </div>
               {user.department && <Info label="Departamento" value={user.department} />}
               {user.specialization && <Info label="Especialização" value={user.specialization} />}

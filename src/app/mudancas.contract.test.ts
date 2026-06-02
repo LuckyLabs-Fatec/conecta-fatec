@@ -96,6 +96,23 @@ describe('mudancas frontend contracts', () => {
     expect(profile).not.toContain('role:');
   });
 
+  it('restricts profile avatars to direct Imgur image URLs supported by next image', () => {
+    const header = source('src/presentation/components/organisms/Header.tsx');
+    const profile = source('src/app/perfil/page.tsx');
+    const nextConfig = source('next.config.ts');
+
+    expect(nextConfig).toContain("hostname: 'i.imgur.com'");
+    expect(header).toContain('from "next/image"');
+    expect(profile).toContain('from "next/image"');
+    expect(header).toContain('isAllowedAvatarUrl');
+    expect(profile).toContain('isAllowedAvatarUrl');
+    expect(profile).toContain('URL direta do Imgur');
+    expect(profile).toContain('https://i.imgur.com/');
+    expect(profile).toContain('show({ kind: \'error\', message: AVATAR_URL_ERROR_MESSAGE })');
+    expect(header).toContain('setAvatarError(false)');
+    expect(profile).toContain('setAvatarError(false)');
+  });
+
   it('uses white textareas and non-hover disabled fields in proposal form steps', () => {
     const improvement = source('src/presentation/components/organisms/form-steps/ImprovementDetailsStep.tsx');
     const contact = source('src/presentation/components/organisms/form-steps/ContactInfoStep.tsx');
