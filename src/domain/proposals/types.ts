@@ -16,10 +16,4 @@ export interface Proposal {
   images: string[];
   mediatorNotes?: string;
   coordinatorNotes?: string;
-  assignedTo?: {
-    class: string;
-    semester: string;
-    course: string;
-    professor: string;
-  };
 }

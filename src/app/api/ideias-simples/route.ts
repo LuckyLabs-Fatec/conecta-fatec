@@ -82,9 +82,9 @@ export async function POST(request: Request) {
 export async function PUT(request: Request) {
   try {
     const body = await request.json();
-    const { id, status, mediatorNotes, coordinatorNotes, assignedTo } = body;
+    const { id, status, mediatorNotes, coordinatorNotes } = body;
 
-    console.log('Update details:', { mediatorNotes, coordinatorNotes, assignedTo });
+    console.log('Update details:', { mediatorNotes, coordinatorNotes });
 
     if (!id) {
       return NextResponse.json({ error: 'ID is required' }, { status: 400 });

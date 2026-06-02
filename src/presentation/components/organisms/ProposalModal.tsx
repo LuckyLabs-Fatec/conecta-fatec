@@ -142,16 +142,6 @@ export const ProposalModal = ({ proposal, onClose, onUpdateStatus }: ProposalMod
                                 </div>
                             )}
 
-                            {proposal.assignedTo && (
-                                <div className="mb-4">
-                                    <h4 className="font-medium text-[var(--cps-gray-text)] mb-2">Atribuição</h4>
-                                    <div className="bg-[var(--cps-gray-hover)] p-3 rounded-[30px]">
-                                        <p className="font-medium">{proposal.assignedTo.class}</p>
-                                        <p className="text-sm text-[var(--cps-gray-text)]">{proposal.assignedTo.course}</p>
-                                        <p className="text-sm text-[var(--cps-gray-text)]">Professor: {proposal.assignedTo.professor}</p>
-                                    </div>
-                                </div>
-                            )}
                         </div>
                     </div>
 
