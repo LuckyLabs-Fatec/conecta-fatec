@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
+import { normalizeProposalStatus } from '@/domain/proposals/status';
 import http from '@/presentation/lib/http';
-import { Proposal, ProposalStatus } from '@/domain/proposals/types';
+import { Proposal } from '@/domain/proposals/types';
 
 const API_MY_PROPOSALS = '/proposals/mine';
 
@@ -31,34 +32,6 @@ type ProposalApiResponse = {
   limit: number;
   totalItems: number;
   totalPages: number;
-};
-
-const normalizeProposalStatus = (status: string): ProposalStatus => {
-  const normalized = status.trim().toLowerCase();
-
-  switch (normalized) {
-    case 'submitted':
-    case 'pendente':
-      return 'pendente';
-    case 'analysis':
-    case 'under_review':
-    case 'em_analise':
-      return 'em_analise';
-    case 'approved':
-    case 'aprovada':
-      return 'aprovada';
-    case 'rejected':
-    case 'rejeitada':
-      return 'rejeitada';
-    case 'awaiting_info':
-    case 'aguardando_info':
-      return 'aguardando_info';
-    case 'assigned':
-    case 'atribuida':
-      return 'atribuida';
-    default:
-      return 'pendente';
-  }
 };
 
 const mapProposal = (item: ProposalApiItem): Proposal => ({
