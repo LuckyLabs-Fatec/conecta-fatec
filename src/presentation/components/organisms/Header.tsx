@@ -121,13 +121,13 @@ export const Header = () => {
               </button>
 
               {isDropdownOpen && (
-                <div className="absolute right-0 z-50 mt-2 w-56 rounded-[24px] border border-[var(--cps-gray-light)] bg-white text-[var(--cps-gray-text)] shadow-[var(--cps-shadow-1)]">
+                <div className="absolute right-0 z-50 mt-2 w-56 rounded-[24px] border border-[var(--cps-gray-light)] bg-white text-[var(--cps-gray-text)] shadow-[var(--cps-shadow-1)] overflow-hidden">
                   <div className="px-4 py-3 border-b border-[var(--cps-gray-light)]">
                     <p className="font-medium break-normal text-[var(--cps-blue-base)]">{user.user_metadata.name}</p>
                     <p className="text-sm text-[var(--cps-gray-text)] break-all">{user.email}</p>
                   </div>
 
-                  <div className="py-1">
+                  <div>
                     <Link href="/perfil" onClick={() => setIsDropdownOpen(false)} className="w-full flex items-center gap-2 px-4 py-2 hover:bg-[var(--cps-gray-hover)] transition-colors">
                       <User size={16} />
                       <span>Meu Perfil</span>
@@ -136,10 +136,10 @@ export const Header = () => {
                       <Settings size={16} />
                       <span>Configurações</span>
                     </Link>
-                    <hr className="my-1" />
+                    <hr className="border-[var(--cps-gray-light)]" />
                     <button
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-2 px-4 py-2 text-[var(--cps-red-base)] hover:bg-[var(--cps-feedback-cancelled-light)] transition-colors"
+                      className="w-full flex items-center gap-2 px-4 py-3 text-[var(--cps-red-base)] hover:bg-[var(--cps-feedback-cancelled-light)] transition-colors"
                     >
                       <LogOut size={16} />
                       <span>Sair</span>
