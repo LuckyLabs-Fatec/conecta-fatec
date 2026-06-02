@@ -168,6 +168,7 @@ describe('mudancas frontend contracts', () => {
 
   it('provides one reusable accessibility preferences panel', () => {
     const panel = source('src/presentation/components/organisms/AccessibilityPanel.tsx');
+    const components = source('src/presentation/components/index.ts');
 
     expect(panel).toContain('Fonte grande');
     expect(panel).toContain('Alto contraste');
@@ -197,5 +198,10 @@ describe('mudancas frontend contracts', () => {
     expect(panel).toContain('onClick={onRestoreDefaults}');
     expect(panel).toContain('restoreDefaults,');
     expect(panel).toContain('restoreDefaults();');
+    expect(panel).toContain('onPreferenceChange?: (message: string) => void;');
+    expect(panel).toContain('onPreferenceChange?.');
+    expect(components).toContain(
+      "export { AccessibilityPanel } from './organisms/AccessibilityPanel';",
+    );
   });
 });
