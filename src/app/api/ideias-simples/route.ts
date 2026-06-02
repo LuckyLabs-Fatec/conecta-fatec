@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { suggestionSchemaServer } from '@/domain/ideas/schemas/suggestion.schema';
+import { PROPOSAL_STATUSES, ProposalStatus } from '@/domain/proposals/types';
 import {
   createProposal,
   findProposal,
@@ -7,6 +8,16 @@ import {
   listProposals,
   updateProposal,
 } from '@/lib/mock/db';
+
+type PutProposalBody = {
+  id?: unknown;
+  status?: unknown;
+  mediatorNotes?: unknown;
+  coordinatorNotes?: unknown;
+};
+
+const isProposalStatus = (status: unknown): status is ProposalStatus =>
+  PROPOSAL_STATUSES.some((proposalStatus) => proposalStatus === status);
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -81,16 +92,20 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
-    const body = await request.json();
+    const body: PutProposalBody = await request.json();
     const { id, status, mediatorNotes, coordinatorNotes } = body;
 
     console.log('Update details:', { mediatorNotes, coordinatorNotes });
 
-    if (!id) {
+    if (typeof id !== 'string' || !id) {
       return NextResponse.json({ error: 'ID is required' }, { status: 400 });
     }
 
-    const data = updateProposal(id, status ? { status } : {});
+    if (status !== undefined && !isProposalStatus(status)) {
+      return NextResponse.json({ error: 'Invalid proposal status' }, { status: 400 });
+    }
+
+    const data = updateProposal(id, status === undefined ? {} : { status });
 
     if (!data) {
       return NextResponse.json({ error: 'Idea not found' }, { status: 404 });
