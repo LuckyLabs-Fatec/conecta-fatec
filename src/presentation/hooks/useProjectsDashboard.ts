@@ -59,8 +59,6 @@ type UseProjectsDashboardOptions = {
   status?: string;
 };
 
-type AssignmentData = unknown;
-
 const mapProject = (item: ApiProject): Project => {
   const status = normalizeProjectStatus(item.status);
 
@@ -226,16 +224,6 @@ export const useProjectsDashboard = (options: UseProjectsDashboardOptions) => {
     onSuccess: invalidateDashboard,
   });
 
-  const assignProposalMutation = useMutation({
-    mutationFn: async ({ proposalId, assignmentData }: { proposalId: string; assignmentData: AssignmentData }) => {
-      await http.put(`${API_PROPOSALS}/${proposalId}`, {
-        status: 'atribuida',
-        assignedTo: assignmentData,
-      });
-    },
-    onSuccess: invalidateDashboard,
-  });
-
   return {
     projects: dashboardQuery.data?.projects ?? [],
     proposals: dashboardQuery.data?.proposals ?? [],
@@ -245,6 +233,5 @@ export const useProjectsDashboard = (options: UseProjectsDashboardOptions) => {
     error: dashboardQuery.error instanceof Error ? dashboardQuery.error.message : null,
     updateProjectStatus: updateProjectStatusMutation.mutateAsync,
     updateProposalStatus: updateProposalStatusMutation.mutateAsync,
-    assignProposal: assignProposalMutation.mutateAsync,
   };
 };

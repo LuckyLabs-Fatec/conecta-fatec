@@ -56,8 +56,8 @@ export default function MinhasPropostasPage() {
 
   const counts = useMemo(() => ({
     em_analise: proposals.filter((proposal) => proposal.status === 'em_analise').length,
-    aprovada: proposals.filter((proposal) => proposal.status === 'aprovada').length,
-    rejeitada: proposals.filter((proposal) => proposal.status === 'rejeitada').length,
+    aprovado: proposals.filter((proposal) => proposal.status === 'aprovado').length,
+    rejeitado: proposals.filter((proposal) => proposal.status === 'rejeitado').length,
     total: proposals.length,
   }), [proposals]);
 

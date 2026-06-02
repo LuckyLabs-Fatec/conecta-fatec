@@ -10,7 +10,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
   }
 
   const { action, message } = parsed.data;
-  const newStatus = action === 'approve' ? 'aprovada' : action === 'reject' ? 'rejeitada' : 'aguardando_info';
+  const newStatus = action === 'approve' ? 'aprovado' : action === 'reject' ? 'rejeitado' : 'em_analise';
 
   // Sem persistência: apenas ecoa o resultado
   return NextResponse.json({ id, status: newStatus, message: message ?? null });

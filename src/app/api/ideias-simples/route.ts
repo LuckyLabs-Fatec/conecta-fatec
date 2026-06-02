@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       id_usuario: userData.id_usuario,
       titulo: title,
       descricao: finalDescription,
-      status: 'pendente',
+      status: 'em_analise',
       anexos: validatedData.attachments || null,
     };
 

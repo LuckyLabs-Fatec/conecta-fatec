@@ -70,7 +70,6 @@ export default function ProjectsPage() {
         error,
         updateProjectStatus,
         updateProposalStatus,
-        assignProposal,
     } = useProjectsDashboard({
         activeTab: visibleActiveTab,
         canListProjects,
@@ -133,21 +132,6 @@ export default function ProjectsPage() {
             }
         }
     };
-
-    const handleAssign = async (assignmentData: any) => {
-        if (selectedProposal) {
-            try {
-                await assignProposal({ proposalId: selectedProposal.id, assignmentData });
-
-                const updated = { ...selectedProposal, status: 'atribuida' as ProposalStatus, assignedTo: assignmentData };
-                setSelectedProposal(updated);
-                show({ message: 'Proposta atribuída com sucesso!', kind: 'success' });
-            } catch (error) {
-                console.error(error);
-                show({ message: 'Erro ao atribuir proposta', kind: 'error' });
-            }
-        }
-    }
 
     return (
         <>
@@ -291,7 +275,6 @@ export default function ProjectsPage() {
                         proposal={selectedProposal}
                         onClose={() => setSelectedProposal(null)}
                         onUpdateStatus={handleProposalStatusUpdate}
-                        onAssign={handleAssign}
                     />
                 )}
             </main>
