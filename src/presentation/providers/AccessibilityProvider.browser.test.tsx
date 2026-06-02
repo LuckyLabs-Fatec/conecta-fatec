@@ -81,7 +81,7 @@ describe('AccessibilityProvider in the browser', () => {
 
   beforeEach(() => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-    document.body.className = '';
+    document.documentElement.className = '';
     localStorage.clear();
     vi.mocked(applyAccessibilityPreferences).mockClear();
     container = document.createElement('div');
@@ -108,9 +108,9 @@ describe('AccessibilityProvider in the browser', () => {
 
     render();
 
-    expect(document.body.classList.contains('a11y-large-font')).toBe(true);
-    expect(document.body.classList.contains('a11y-high-contrast')).toBe(true);
-    expect(document.body.classList.contains('a11y-color-vision-deuteranopia')).toBe(true);
+    expect(document.documentElement.classList.contains('a11y-large-font')).toBe(true);
+    expect(document.documentElement.classList.contains('a11y-high-contrast')).toBe(true);
+    expect(document.documentElement.classList.contains('a11y-color-vision-deuteranopia')).toBe(true);
     expect(applyAccessibilityPreferences).toHaveBeenCalledTimes(1);
   });
 
@@ -121,9 +121,9 @@ describe('AccessibilityProvider in the browser', () => {
       container.querySelector<HTMLButtonElement>('button')?.click();
     });
 
-    expect(document.body.classList.contains('a11y-large-font')).toBe(true);
-    expect(document.body.classList.contains('a11y-high-contrast')).toBe(true);
-    expect(document.body.classList.contains('a11y-color-vision-tritanopia')).toBe(true);
+    expect(document.documentElement.classList.contains('a11y-large-font')).toBe(true);
+    expect(document.documentElement.classList.contains('a11y-high-contrast')).toBe(true);
+    expect(document.documentElement.classList.contains('a11y-color-vision-tritanopia')).toBe(true);
     expect(localStorage.getItem('a11y-large-font')).toBe('1');
     expect(localStorage.getItem('a11y-high-contrast')).toBe('1');
     expect(localStorage.getItem('a11y-color-vision')).toBe('tritanopia');
@@ -139,9 +139,9 @@ describe('AccessibilityProvider in the browser', () => {
       container.querySelectorAll<HTMLButtonElement>('button')[1]?.click();
     });
 
-    expect(document.body.classList.contains('a11y-large-font')).toBe(false);
-    expect(document.body.classList.contains('a11y-high-contrast')).toBe(false);
-    expect(document.body.classList.contains('a11y-color-vision-protanopia')).toBe(false);
+    expect(document.documentElement.classList.contains('a11y-large-font')).toBe(false);
+    expect(document.documentElement.classList.contains('a11y-high-contrast')).toBe(false);
+    expect(document.documentElement.classList.contains('a11y-color-vision-protanopia')).toBe(false);
     expect(localStorage.getItem('a11y-large-font')).toBeNull();
     expect(localStorage.getItem('a11y-high-contrast')).toBeNull();
     expect(localStorage.getItem('a11y-color-vision')).toBeNull();

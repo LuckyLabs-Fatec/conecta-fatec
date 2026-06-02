@@ -10,7 +10,7 @@ import {
 
 describe('accessibility preferences in the browser', () => {
   beforeEach(() => {
-    document.body.className = '';
+    document.documentElement.className = '';
     localStorage.clear();
   });
 
@@ -51,8 +51,8 @@ describe('accessibility preferences in the browser', () => {
     expect(DEFAULT_ACCESSIBILITY_PREFERENCES.largeFont).toBe(false);
   });
 
-  it('synchronizes body classes and stored preferences', () => {
-    document.body.classList.add('a11y-color-vision-protanopia');
+  it('synchronizes root classes and stored preferences', () => {
+    document.documentElement.classList.add('a11y-color-vision-protanopia');
 
     applyAccessibilityPreferences({
       largeFont: true,
@@ -60,15 +60,15 @@ describe('accessibility preferences in the browser', () => {
       colorVisionMode: 'tritanopia',
     });
 
-    expect(document.body.classList.contains('a11y-large-font')).toBe(true);
-    expect(document.body.classList.contains('a11y-high-contrast')).toBe(false);
-    expect(document.body.classList.contains('a11y-color-vision-protanopia')).toBe(false);
-    expect(document.body.classList.contains('a11y-color-vision-tritanopia')).toBe(true);
+    expect(document.documentElement.classList.contains('a11y-large-font')).toBe(true);
+    expect(document.documentElement.classList.contains('a11y-high-contrast')).toBe(false);
+    expect(document.documentElement.classList.contains('a11y-color-vision-protanopia')).toBe(false);
+    expect(document.documentElement.classList.contains('a11y-color-vision-tritanopia')).toBe(true);
     expect(localStorage.getItem('a11y-large-font')).toBe('1');
     expect(localStorage.getItem('a11y-color-vision')).toBe('tritanopia');
   });
 
-  it('synchronizes body classes when storage writes fail', () => {
+  it('synchronizes root classes when storage writes fail', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('storage unavailable');
     });
@@ -79,9 +79,9 @@ describe('accessibility preferences in the browser', () => {
       colorVisionMode: 'tritanopia',
     });
 
-    expect(document.body.classList.contains('a11y-large-font')).toBe(true);
-    expect(document.body.classList.contains('a11y-high-contrast')).toBe(true);
-    expect(document.body.classList.contains('a11y-color-vision-tritanopia')).toBe(true);
+    expect(document.documentElement.classList.contains('a11y-large-font')).toBe(true);
+    expect(document.documentElement.classList.contains('a11y-high-contrast')).toBe(true);
+    expect(document.documentElement.classList.contains('a11y-color-vision-tritanopia')).toBe(true);
   });
 
   it('restores defaults by removing accessibility classes and stored values', () => {
@@ -93,16 +93,16 @@ describe('accessibility preferences in the browser', () => {
 
     restoreDefaultAccessibilityPreferences();
 
-    expect(document.body.classList.contains('a11y-large-font')).toBe(false);
-    expect(document.body.classList.contains('a11y-high-contrast')).toBe(false);
-    expect(document.body.classList.contains('a11y-color-vision-deuteranopia')).toBe(false);
+    expect(document.documentElement.classList.contains('a11y-large-font')).toBe(false);
+    expect(document.documentElement.classList.contains('a11y-high-contrast')).toBe(false);
+    expect(document.documentElement.classList.contains('a11y-color-vision-deuteranopia')).toBe(false);
     expect(localStorage.getItem('a11y-large-font')).toBeNull();
     expect(localStorage.getItem('a11y-high-contrast')).toBeNull();
     expect(localStorage.getItem('a11y-color-vision')).toBeNull();
   });
 
-  it('synchronizes body classes when storage removals fail', () => {
-    document.body.className = [
+  it('synchronizes root classes when storage removals fail', () => {
+    document.documentElement.className = [
       'a11y-large-font',
       'a11y-high-contrast',
       'a11y-color-vision-protanopia',
@@ -113,8 +113,8 @@ describe('accessibility preferences in the browser', () => {
 
     restoreDefaultAccessibilityPreferences();
 
-    expect(document.body.classList.contains('a11y-large-font')).toBe(false);
-    expect(document.body.classList.contains('a11y-high-contrast')).toBe(false);
-    expect(document.body.classList.contains('a11y-color-vision-protanopia')).toBe(false);
+    expect(document.documentElement.classList.contains('a11y-large-font')).toBe(false);
+    expect(document.documentElement.classList.contains('a11y-high-contrast')).toBe(false);
+    expect(document.documentElement.classList.contains('a11y-color-vision-protanopia')).toBe(false);
   });
 });

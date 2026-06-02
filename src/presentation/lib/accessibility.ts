@@ -1,9 +1,10 @@
-export const COLOR_VISION_MODES = [
-  'none',
+export const COLOR_VISION_FILTER_MODES = [
   'protanopia',
   'deuteranopia',
   'tritanopia',
 ] as const;
+
+export const COLOR_VISION_MODES = ['none', ...COLOR_VISION_FILTER_MODES] as const;
 
 export type ColorVisionMode = (typeof COLOR_VISION_MODES)[number];
 
@@ -19,13 +20,17 @@ export const DEFAULT_ACCESSIBILITY_PREFERENCES: Readonly<AccessibilityPreference
   colorVisionMode: 'none',
 });
 
-const LARGE_FONT_STORAGE_KEY = 'a11y-large-font';
-const HIGH_CONTRAST_STORAGE_KEY = 'a11y-high-contrast';
-const COLOR_VISION_STORAGE_KEY = 'a11y-color-vision';
+export const ACCESSIBILITY_STORAGE_KEYS = Object.freeze({
+  largeFont: 'a11y-large-font',
+  highContrast: 'a11y-high-contrast',
+  colorVision: 'a11y-color-vision',
+});
 
-const LARGE_FONT_CLASS = 'a11y-large-font';
-const HIGH_CONTRAST_CLASS = 'a11y-high-contrast';
-const COLOR_VISION_CLASS_PREFIX = 'a11y-color-vision-';
+export const ACCESSIBILITY_CLASSES = Object.freeze({
+  largeFont: 'a11y-large-font',
+  highContrast: 'a11y-high-contrast',
+  colorVisionPrefix: 'a11y-color-vision-',
+});
 
 function isColorVisionMode(value: string | null): value is ColorVisionMode {
   return COLOR_VISION_MODES.some((mode) => mode === value);
@@ -33,11 +38,11 @@ function isColorVisionMode(value: string | null): value is ColorVisionMode {
 
 export function readAccessibilityPreferences(): AccessibilityPreferences {
   try {
-    const colorVisionMode = localStorage.getItem(COLOR_VISION_STORAGE_KEY);
+    const colorVisionMode = localStorage.getItem(ACCESSIBILITY_STORAGE_KEYS.colorVision);
 
     return {
-      largeFont: localStorage.getItem(LARGE_FONT_STORAGE_KEY) === '1',
-      highContrast: localStorage.getItem(HIGH_CONTRAST_STORAGE_KEY) === '1',
+      largeFont: localStorage.getItem(ACCESSIBILITY_STORAGE_KEYS.largeFont) === '1',
+      highContrast: localStorage.getItem(ACCESSIBILITY_STORAGE_KEYS.highContrast) === '1',
       colorVisionMode: isColorVisionMode(colorVisionMode) ? colorVisionMode : 'none',
     };
   } catch {
@@ -60,9 +65,9 @@ function persistBooleanPreference(key: string, enabled: boolean) {
 function persistColorVisionMode(mode: ColorVisionMode) {
   try {
     if (mode === 'none') {
-      localStorage.removeItem(COLOR_VISION_STORAGE_KEY);
+      localStorage.removeItem(ACCESSIBILITY_STORAGE_KEYS.colorVision);
     } else {
-      localStorage.setItem(COLOR_VISION_STORAGE_KEY, mode);
+      localStorage.setItem(ACCESSIBILITY_STORAGE_KEYS.colorVision, mode);
     }
   } catch {
     // Preferences still apply to the current page when storage is unavailable.
@@ -70,21 +75,23 @@ function persistColorVisionMode(mode: ColorVisionMode) {
 }
 
 export function applyAccessibilityPreferences(preferences: Readonly<AccessibilityPreferences>) {
-  document.body.classList.toggle(LARGE_FONT_CLASS, preferences.largeFont);
-  document.body.classList.toggle(HIGH_CONTRAST_CLASS, preferences.highContrast);
+  const root = document.documentElement;
 
-  for (const className of Array.from(document.body.classList)) {
-    if (className.startsWith(COLOR_VISION_CLASS_PREFIX)) {
-      document.body.classList.remove(className);
+  root.classList.toggle(ACCESSIBILITY_CLASSES.largeFont, preferences.largeFont);
+  root.classList.toggle(ACCESSIBILITY_CLASSES.highContrast, preferences.highContrast);
+
+  for (const className of Array.from(root.classList)) {
+    if (className.startsWith(ACCESSIBILITY_CLASSES.colorVisionPrefix)) {
+      root.classList.remove(className);
     }
   }
 
   if (preferences.colorVisionMode !== 'none') {
-    document.body.classList.add(`${COLOR_VISION_CLASS_PREFIX}${preferences.colorVisionMode}`);
+    root.classList.add(`${ACCESSIBILITY_CLASSES.colorVisionPrefix}${preferences.colorVisionMode}`);
   }
 
-  persistBooleanPreference(LARGE_FONT_STORAGE_KEY, preferences.largeFont);
-  persistBooleanPreference(HIGH_CONTRAST_STORAGE_KEY, preferences.highContrast);
+  persistBooleanPreference(ACCESSIBILITY_STORAGE_KEYS.largeFont, preferences.largeFont);
+  persistBooleanPreference(ACCESSIBILITY_STORAGE_KEYS.highContrast, preferences.highContrast);
   persistColorVisionMode(preferences.colorVisionMode);
 }
 

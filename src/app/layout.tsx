@@ -31,14 +31,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <AccessibilityBootstrapScript />
       </head>
-      <body
-        className={`${roboto.variable} ${robotoSlab.variable} antialiased`}
-        suppressHydrationWarning
-      >
+      <body className={`${roboto.variable} ${robotoSlab.variable} antialiased`}>
         <AccessibilityProvider>
           <ReactQueryProvider>
             <ToastProvider>

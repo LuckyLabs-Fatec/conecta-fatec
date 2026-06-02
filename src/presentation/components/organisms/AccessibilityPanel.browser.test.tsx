@@ -20,7 +20,7 @@ describe('AccessibilityPanel in the browser', () => {
 
   beforeEach(() => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-    document.body.className = '';
+    document.documentElement.className = '';
     localStorage.clear();
     container = document.createElement('div');
     document.body.append(container);
@@ -88,9 +88,9 @@ describe('AccessibilityPanel in the browser', () => {
       }
     });
 
-    expect(document.body.classList.contains('a11y-large-font')).toBe(true);
-    expect(document.body.classList.contains('a11y-high-contrast')).toBe(true);
-    expect(document.body.classList.contains('a11y-color-vision-tritanopia')).toBe(true);
+    expect(document.documentElement.classList.contains('a11y-large-font')).toBe(true);
+    expect(document.documentElement.classList.contains('a11y-high-contrast')).toBe(true);
+    expect(document.documentElement.classList.contains('a11y-color-vision-tritanopia')).toBe(true);
     expect(localStorage.getItem('a11y-large-font')).toBe('1');
     expect(localStorage.getItem('a11y-high-contrast')).toBe('1');
     expect(localStorage.getItem('a11y-color-vision')).toBe('tritanopia');
@@ -110,9 +110,9 @@ describe('AccessibilityPanel in the browser', () => {
 
     act(() => findButton('Restaurar padrão')?.click());
 
-    expect(document.body.classList.contains('a11y-large-font')).toBe(false);
-    expect(document.body.classList.contains('a11y-high-contrast')).toBe(false);
-    expect(document.body.classList.contains('a11y-color-vision-tritanopia')).toBe(false);
+    expect(document.documentElement.classList.contains('a11y-large-font')).toBe(false);
+    expect(document.documentElement.classList.contains('a11y-high-contrast')).toBe(false);
+    expect(document.documentElement.classList.contains('a11y-color-vision-tritanopia')).toBe(false);
     expect(localStorage.getItem('a11y-large-font')).toBeNull();
     expect(localStorage.getItem('a11y-high-contrast')).toBeNull();
     expect(localStorage.getItem('a11y-color-vision')).toBeNull();

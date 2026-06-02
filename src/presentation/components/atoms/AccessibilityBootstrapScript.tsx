@@ -1,35 +1,40 @@
-function bootstrapAccessibility() {
-  const applyPersistedPreferences = () => {
+import {
+  ACCESSIBILITY_CLASSES,
+  ACCESSIBILITY_STORAGE_KEYS,
+  COLOR_VISION_FILTER_MODES,
+} from '@/presentation/lib/accessibility';
+
+const bootstrapConfig = JSON.stringify({
+  classes: ACCESSIBILITY_CLASSES,
+  storageKeys: ACCESSIBILITY_STORAGE_KEYS,
+  colorVisionModes: COLOR_VISION_FILTER_MODES,
+});
+
+const accessibilityBootstrapScript = `
+  (() => {
     try {
-      const body = document.body;
+      const config = ${bootstrapConfig};
+      const root = document.documentElement;
 
-      if (!body) return;
-
-      if (localStorage.getItem('a11y-large-font') === '1') {
-        body.classList.add('a11y-large-font');
+      if (localStorage.getItem(config.storageKeys.largeFont) === '1') {
+        root.classList.add(config.classes.largeFont);
       }
 
-      if (localStorage.getItem('a11y-high-contrast') === '1') {
-        body.classList.add('a11y-high-contrast');
+      if (localStorage.getItem(config.storageKeys.highContrast) === '1') {
+        root.classList.add(config.classes.highContrast);
       }
 
-      const mode = localStorage.getItem('a11y-color-vision');
+      const mode = localStorage.getItem(config.storageKeys.colorVision);
 
-      if (mode && ['protanopia', 'deuteranopia', 'tritanopia'].includes(mode)) {
-        body.classList.add(`a11y-color-vision-${mode}`);
+      if (config.colorVisionModes.includes(mode)) {
+        root.classList.add(config.classes.colorVisionPrefix + mode);
       }
     } catch {
       // Storage can be unavailable in restricted browser contexts.
     }
-  };
-
-  if (document.body) {
-    applyPersistedPreferences();
-  } else {
-    document.addEventListener('DOMContentLoaded', applyPersistedPreferences, { once: true });
-  }
-}
+  })();
+`;
 
 export function AccessibilityBootstrapScript() {
-  return <script dangerouslySetInnerHTML={{ __html: `(${bootstrapAccessibility.toString()})();` }} />;
+  return <script dangerouslySetInnerHTML={{ __html: accessibilityBootstrapScript }} />;
 }

@@ -87,28 +87,28 @@ button {
 .overscroll-y-none { overscroll-behavior-y: none; }
 
 /* Accessibility helpers */
-body.a11y-large-font {
+html.a11y-large-font {
   font-size: 112.5%; /* ~18px base if default is 16px */
 }
 
-body.a11y-high-contrast {
+html.a11y-high-contrast {
   --background: #000000;
   --foreground: #ffffff;
 }
 
-body.a11y-high-contrast a {
+html.a11y-high-contrast a {
   text-decoration: underline;
 }
 
-body.a11y-color-vision-protanopia {
+html.a11y-color-vision-protanopia {
   filter: url("#a11y-filter-protanopia");
 }
 
-body.a11y-color-vision-deuteranopia {
+html.a11y-color-vision-deuteranopia {
   filter: url("#a11y-filter-deuteranopia");
 }
 
-body.a11y-color-vision-tritanopia {
+html.a11y-color-vision-tritanopia {
   filter: url("#a11y-filter-tritanopia");
 }
 

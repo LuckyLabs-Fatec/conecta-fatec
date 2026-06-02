@@ -221,8 +221,9 @@ describe('mudancas frontend contracts', () => {
     expect(layout).toContain('AccessibilityBootstrapScript');
     expect(layout).toContain('<head>');
     expect(layout).toContain('<AccessibilityBootstrapScript />');
-    expect(layout).toContain('<body');
+    expect(layout).toContain('<html lang="pt-BR" suppressHydrationWarning>');
     expect(layout).toContain('suppressHydrationWarning');
+    expect(layout).not.toMatch(/<body[\s\S]*suppressHydrationWarning/);
     expect(layout).toMatch(
       /<AccessibilityProvider>[\s\S]*<ReactQueryProvider>[\s\S]*<ToastProvider>[\s\S]*{children}[\s\S]*<\/ToastProvider>[\s\S]*<\/ReactQueryProvider>[\s\S]*<\/AccessibilityProvider>/,
     );
@@ -245,23 +246,28 @@ describe('mudancas frontend contracts', () => {
     expect(profile).not.toContain('onToggleHighContrast');
 
     expect(globals).toContain(
-      'body.a11y-color-vision-protanopia {\n  filter: url("#a11y-filter-protanopia");\n}',
+      'html.a11y-color-vision-protanopia {\n  filter: url("#a11y-filter-protanopia");\n}',
     );
     expect(globals).toContain(
-      'body.a11y-color-vision-deuteranopia {\n  filter: url("#a11y-filter-deuteranopia");\n}',
+      'html.a11y-color-vision-deuteranopia {\n  filter: url("#a11y-filter-deuteranopia");\n}',
     );
     expect(globals).toContain(
-      'body.a11y-color-vision-tritanopia {\n  filter: url("#a11y-filter-tritanopia");\n}',
+      'html.a11y-color-vision-tritanopia {\n  filter: url("#a11y-filter-tritanopia");\n}',
     );
 
-    expect(bootstrap).toContain("localStorage.getItem('a11y-large-font')");
-    expect(bootstrap).toContain("localStorage.getItem('a11y-high-contrast')");
-    expect(bootstrap).toContain("localStorage.getItem('a11y-color-vision')");
-    expect(bootstrap).toContain("['protanopia', 'deuteranopia', 'tritanopia']");
-    expect(bootstrap).toContain('a11y-color-vision-${mode}');
+    expect(bootstrap).toContain('ACCESSIBILITY_CLASSES');
+    expect(bootstrap).toContain('ACCESSIBILITY_STORAGE_KEYS');
+    expect(bootstrap).toContain('COLOR_VISION_FILTER_MODES');
+    expect(bootstrap).toContain('JSON.stringify');
+    expect(bootstrap).toContain('localStorage.getItem(config.storageKeys.largeFont)');
+    expect(bootstrap).toContain('localStorage.getItem(config.storageKeys.highContrast)');
+    expect(bootstrap).toContain('localStorage.getItem(config.storageKeys.colorVision)');
+    expect(bootstrap).toContain('config.colorVisionModes.includes(mode)');
+    expect(bootstrap).toContain('config.classes.colorVisionPrefix + mode');
     expect(bootstrap).toContain('try {');
     expect(bootstrap).toContain('catch');
-    expect(bootstrap).toContain('document.body');
-    expect(bootstrap).toContain("document.addEventListener('DOMContentLoaded'");
+    expect(bootstrap).toContain('document.documentElement');
+    expect(bootstrap).not.toContain('document.body');
+    expect(bootstrap).not.toContain('DOMContentLoaded');
   });
 });
