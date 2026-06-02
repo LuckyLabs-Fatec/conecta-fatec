@@ -12,9 +12,9 @@ interface ProjectModalProps {
 }
 
 const statusConfig: Record<ProjectStatus, { label: string; color: string }> = {
+  pendente: { label: 'Pendente', color: 'bg-[var(--cps-gray-hover)] text-[var(--cps-blue-base)]' },
   em_desenvolvimento: { label: 'Em Desenvolvimento', color: 'bg-[var(--cps-silver-base)] text-[var(--cps-blue-base)]' },
   concluido: { label: 'Concluído', color: 'bg-[var(--cps-feedback-done-light)] text-[var(--cps-feedback-done)]' },
-  pendente: { label: 'Pendente', color: 'bg-[var(--cps-gray-hover)] text-[var(--cps-blue-base)]' },
 };
 
 export const ProjectModal = ({ project, onClose, onUpdateStatus, onAddUpdate }: ProjectModalProps) => {

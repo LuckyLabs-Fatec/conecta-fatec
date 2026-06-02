@@ -21,4 +21,8 @@ describe('normalizeProjectStatus', () => {
   it.each(['PENDING', 'SUSPENDED', ''])('falls back to pendente for %j', (status) => {
     expect(normalizeProjectStatus(status)).toBe('pendente');
   });
+
+  it('normalizes spaces and lowercase before mapping', () => {
+    expect(normalizeProjectStatus('  in_development  ')).toBe('em_desenvolvimento');
+  });
 });

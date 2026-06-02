@@ -27,8 +27,8 @@ describe('assignmentSchema', () => {
 describe('projectsFiltersSchema', () => {
   it('exports the available project statuses', () => {
     expect(projectStatusEnum).toEqual([
-      'em_desenvolvimento',
       'pendente',
+      'em_desenvolvimento',
       'concluido',
     ]);
   });
@@ -44,8 +44,8 @@ describe('projectsFiltersSchema', () => {
 
   it('exports the combined dashboard statuses', () => {
     expect(dashboardStatusEnum).toEqual([
-      'em_desenvolvimento',
       'pendente',
+      'em_desenvolvimento',
       'concluido',
       'pre_aprovado',
       'aprovado',

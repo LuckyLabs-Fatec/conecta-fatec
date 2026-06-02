@@ -19,9 +19,9 @@ import { useAuth } from "@/presentation/hooks/useAuth";
 import { useProjectsDashboard } from "@/presentation/hooks/useProjectsDashboard";
 
 const projectStatusConfig: Record<ProjectStatus, { label: string }> = {
+    pendente: { label: 'Pendente' },
     em_desenvolvimento: { label: 'Em Desenvolvimento' },
     concluido: { label: 'Concluído' },
-    pendente: { label: 'Pendente' },
 };
 
 const proposalStatusConfig: Record<ProposalStatus, { label: string }> = {
