@@ -40,7 +40,7 @@ export const useCreateProposal = () => {
         title: data.title,
         description: data.description,
         submissionDate: new Date().toISOString(),
-        status: 'SUBMITTED',
+        status: 'IN_REVIEW',
         attachments: uploadedFiles.length > 0 ? JSON.stringify(uploadedFiles) : '',
         optionalContactPhone: data.contact.primaryPhone,
         optionalContactPhoneIsWhats: data.contact.primaryPhoneIsWhatsapp,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeProposalStatus } from './status';
+import { normalizeProposalStatus, serializeProposalStatus } from './status';
 
 describe('normalizeProposalStatus', () => {
   it.each([
@@ -34,5 +34,16 @@ describe('normalizeProposalStatus', () => {
 
   it('normalizes spaces and lowercase before mapping', () => {
     expect(normalizeProposalStatus('  approved  ')).toBe('aprovado');
+  });
+});
+
+describe('serializeProposalStatus', () => {
+  it.each([
+    ['pre_aprovado', 'PRE_APPROVED'],
+    ['aprovado', 'APPROVED'],
+    ['rejeitado', 'REJECTED'],
+    ['em_analise', 'IN_REVIEW'],
+  ] as const)('maps UI status %s to API status %s', (status, expected) => {
+    expect(serializeProposalStatus(status)).toBe(expected);
   });
 });

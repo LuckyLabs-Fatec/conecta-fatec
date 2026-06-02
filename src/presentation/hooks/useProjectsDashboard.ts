@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { normalizeProjectStatus } from '@/domain/projects/status';
+import { normalizeProjectStatus, serializeProjectStatus } from '@/domain/projects/status';
 import { Project, ProjectStatus } from '@/domain/projects/types';
-import { normalizeProposalStatus } from '@/domain/proposals/status';
+import { normalizeProposalStatus, serializeProposalStatus } from '@/domain/proposals/status';
 import { Proposal, ProposalStatus } from '@/domain/proposals/types';
 import http from '@/presentation/lib/http';
 
@@ -209,7 +209,7 @@ export const useProjectsDashboard = (options: UseProjectsDashboardOptions) => {
 
   const updateProjectStatusMutation = useMutation({
     mutationFn: async ({ projectId, status }: { projectId: string; status: ProjectStatus }) => {
-      await http.put(`${API_PROJECTS}/${projectId}`, { status });
+      await http.put(`${API_PROJECTS}/${projectId}`, { status: serializeProjectStatus(status) });
     },
     onSuccess: invalidateDashboard,
   });
@@ -217,7 +217,7 @@ export const useProjectsDashboard = (options: UseProjectsDashboardOptions) => {
   const updateProposalStatusMutation = useMutation({
     mutationFn: async ({ proposalId, status, message }: { proposalId: string; status: ProposalStatus; message?: string }) => {
       await http.put(`${API_PROPOSALS}/${proposalId}`, {
-        status,
+        status: serializeProposalStatus(status),
         mediatorNotes: message,
       });
     },

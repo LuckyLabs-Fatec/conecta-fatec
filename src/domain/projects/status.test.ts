@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeProjectStatus } from './status';
+import { normalizeProjectStatus, serializeProjectStatus } from './status';
 
 describe('normalizeProjectStatus', () => {
   it.each([
@@ -24,5 +24,15 @@ describe('normalizeProjectStatus', () => {
 
   it('normalizes spaces and lowercase before mapping', () => {
     expect(normalizeProjectStatus('  in_development  ')).toBe('em_desenvolvimento');
+  });
+});
+
+describe('serializeProjectStatus', () => {
+  it.each([
+    ['pendente', 'PENDING'],
+    ['em_desenvolvimento', 'IN_DEVELOPMENT'],
+    ['concluido', 'COMPLETED'],
+  ] as const)('maps UI status %s to API status %s', (status, expected) => {
+    expect(serializeProjectStatus(status)).toBe(expected);
   });
 });
