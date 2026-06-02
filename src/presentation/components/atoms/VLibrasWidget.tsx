@@ -1,8 +1,39 @@
 'use client';
 
-import React from 'react';
 import VLibras from '@moreiraste/react-vlibras';
+import { Component, type ComponentProps, type ReactNode } from 'react';
 
-export function VLibrasWidget(props: React.ComponentProps<typeof VLibras>) {
-  return <VLibras {...props} />;
+interface VLibrasErrorBoundaryProps {
+  children: ReactNode;
+}
+
+interface VLibrasErrorBoundaryState {
+  hasError: boolean;
+}
+
+export class VLibrasErrorBoundary extends Component<
+  VLibrasErrorBoundaryProps,
+  VLibrasErrorBoundaryState
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError(): VLibrasErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return null;
+    }
+
+    return this.props.children;
+  }
+}
+
+export function VLibrasWidget(props: ComponentProps<typeof VLibras>) {
+  return (
+    <VLibrasErrorBoundary>
+      <VLibras {...props} />
+    </VLibrasErrorBoundary>
+  );
 }

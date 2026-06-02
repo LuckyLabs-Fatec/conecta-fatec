@@ -150,4 +150,19 @@ describe('mudancas frontend contracts', () => {
     expect(hook).toContain("'/users'");
     expect(hook).toContain('`/users/${id}`');
   });
+
+  it('provides global accessibility preferences and isolates VLibras render failures', () => {
+    const provider = source('src/presentation/providers/AccessibilityProvider.tsx');
+    const vlibras = source('src/presentation/components/atoms/VLibrasWidget.tsx');
+
+    expect(provider).toContain('VLibrasWidget');
+    expect(provider).toContain('readAccessibilityPreferences');
+    expect(provider).toContain('applyAccessibilityPreferences');
+    expect(provider).toContain('restoreDefaultAccessibilityPreferences');
+    expect(provider).toContain('a11y-filter-protanopia');
+    expect(provider).toContain('a11y-filter-deuteranopia');
+    expect(provider).toContain('a11y-filter-tritanopia');
+    expect(vlibras).toContain('VLibrasErrorBoundary');
+    expect(vlibras).toContain('getDerivedStateFromError');
+  });
 });
