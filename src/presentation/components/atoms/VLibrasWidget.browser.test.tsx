@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, Component, type ReactNode } from 'react';
+import { act, Component, StrictMode, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { VLibrasWidget } from './VLibrasWidget';
@@ -57,6 +57,21 @@ describe('VLibrasWidget in the browser', () => {
           <VLibrasWidget forceOnload />
           <VLibrasWidget forceOnload />
         </>,
+      );
+    });
+
+    expect(thirdPartyMount).toHaveBeenCalledTimes(1);
+    expect(
+      document.querySelectorAll('script[src="https://vlibras.gov.br/app/vlibras-plugin.js"]'),
+    ).toHaveLength(1);
+  });
+
+  it('initializes the third-party plugin only once during a Strict Mode remount', () => {
+    act(() => {
+      root.render(
+        <StrictMode>
+          <VLibrasWidget forceOnload />
+        </StrictMode>,
       );
     });
 
