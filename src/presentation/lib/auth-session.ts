@@ -26,6 +26,8 @@ export const AUTH_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 
 export const AUTH_SESSION_EXPIRED_EVENT = 'conecta-fatec-auth-session-expired';
 
+export const encodeAuthSession = (session: AuthSession) => encodeURIComponent(JSON.stringify(session));
+
 export const readAuthCookie = (): AuthSession | null => {
     if (typeof document === 'undefined') {
         return null;
@@ -53,7 +55,7 @@ export const writeAuthCookie = (session: AuthSession) => {
         return;
     }
 
-    document.cookie = `${AUTH_COOKIE_KEY}=${encodeURIComponent(JSON.stringify(session))}; path=/; max-age=${AUTH_COOKIE_MAX_AGE}; samesite=lax`;
+    document.cookie = `${AUTH_COOKIE_KEY}=${encodeAuthSession(session)}; path=/; max-age=${AUTH_COOKIE_MAX_AGE}; samesite=lax`;
 };
 
 export const clearAuthCookie = () => {

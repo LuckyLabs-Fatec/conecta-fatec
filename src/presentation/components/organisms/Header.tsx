@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/presentation/hooks/useAuth";
+import { isAllowedAvatarUrl } from "@/presentation/lib/avatar-url";
 import { ChevronDown, User, LogOut, Settings, Menu, X } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 
@@ -14,6 +15,8 @@ export const Header = () => {
   const [avatarError, setAvatarError] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const avatarUrl = user?.user_metadata.avatar ?? '';
+  const canRenderAvatar = Boolean(avatarUrl) && isAllowedAvatarUrl(avatarUrl) && !avatarError;
 
   const isHomePage = pathname === '/';
   const navigationLinks = [
@@ -48,6 +51,10 @@ export const Header = () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
+
+  useEffect(() => {
+    queueMicrotask(() => setAvatarError(false));
+  }, [avatarUrl]);
 
   return (
     <header ref={headerRef} className={`${isHomePage ? 'relative z-50' : 'sticky top-0 z-50'} bg-[var(--cps-red-base)] text-white shadow-[var(--cps-shadow-1)]`}>
@@ -102,13 +109,13 @@ export const Header = () => {
                 aria-expanded={isDropdownOpen}
                 aria-haspopup="true"
               >
-                {user.user_metadata.avatar && !avatarError ? (
+                {canRenderAvatar ? (
                   <Image
-                    src={user.user_metadata.avatar}
+                    src={avatarUrl}
                     alt={`Avatar de ${user.user_metadata.name ?? 'Usuário'}`}
                     width={32}
                     height={32}
-                    className="rounded-full border border-[var(--cps-gray-light)]"
+                    className="rounded-full border border-[var(--cps-gray-light)] object-cover"
                     onError={() => setAvatarError(true)}
                   />
                 ) : (

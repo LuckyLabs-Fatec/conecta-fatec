@@ -119,9 +119,15 @@ export const useAuth = () => {
     const isLoading = false;
 
     const login = async (credentials: LoginSchema) => {
-        const res = await http.post('/auth/login', credentials);
-        const data = res.data as {
+        const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(credentials),
+        });
+        const data = await res.json() as {
             accessToken: string;
+            message?: string;
+            error?: string;
             user?: {
                 id?: string;
                 email?: string;
@@ -132,6 +138,10 @@ export const useAuth = () => {
                 role?: string;
             };
         };
+
+        if (!res.ok) {
+            throw new Error(data.message ?? data.error ?? 'Erro ao autenticar usuário');
+        }
 
         const apiUser = data.user;
         const fallbackName = credentials.email.split('@')[0];

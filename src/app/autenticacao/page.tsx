@@ -123,7 +123,7 @@ export default function LoginPage () {
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword((isVisible) => !isVisible)}
-                                    className="absolute right-3 top-9 rounded-full p-1 text-[var(--cps-gray-text)] transition-colors hover:text-[var(--cps-blue-base)]"
+                                    className="absolute right-3 top-10 rounded-full p-1 text-[var(--cps-gray-text)] transition-colors hover:text-[var(--cps-blue-base)]"
                                     aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                                 >
                                     {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
