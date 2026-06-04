@@ -1,6 +1,11 @@
 export const COLOR_VISION_FILTER_MODES = [
+  'acromatomia',
+  'acromatopsia',
+  'deuteranomalia',
   'protanopia',
+  'protanomalia',
   'deuteranopia',
+  'tritanomalia',
   'tritanopia',
 ] as const;
 

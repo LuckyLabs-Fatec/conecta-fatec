@@ -94,21 +94,77 @@ html.a11y-large-font {
 html.a11y-high-contrast {
   --background: #000000;
   --foreground: #ffffff;
+  --cps-blue-base: #ffffff;
+  --cps-blue-title-hover: #ffffff;
+  --cps-blue-text-hover: #ffffff;
+  --cps-gray-text: #ffffff;
+  --cps-gray-light: #ffffff;
+  --cps-gray-hover: #1f1f1f;
+  --cps-silver-base: #000000;
+  --cps-white: #000000;
 }
 
 html.a11y-high-contrast a {
   text-decoration: underline;
 }
 
-html.a11y-color-vision-protanopia {
+html.a11y-high-contrast body,
+html.a11y-high-contrast main,
+html.a11y-high-contrast section,
+html.a11y-high-contrast article,
+html.a11y-high-contrast aside,
+html.a11y-high-contrast [class*="bg-white"],
+html.a11y-high-contrast [class*="bg-\\[var\\(--cps-silver-base\\)\\]"] {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+html.a11y-high-contrast input,
+html.a11y-high-contrast select,
+html.a11y-high-contrast textarea {
+  background-color: #000000 !important;
+  border-color: #ffffff !important;
+  color: #ffffff !important;
+}
+
+html.a11y-high-contrast button:focus-visible,
+html.a11y-high-contrast a:focus-visible,
+html.a11y-high-contrast input:focus-visible,
+html.a11y-high-contrast select:focus-visible,
+html.a11y-high-contrast textarea:focus-visible {
+  outline: 3px solid #00c1cf;
+  outline-offset: 3px;
+}
+
+html.a11y-color-vision-acromatomia body {
+  filter: url("#a11y-filter-acromatomia");
+}
+
+html.a11y-color-vision-acromatopsia body {
+  filter: url("#a11y-filter-acromatopsia");
+}
+
+html.a11y-color-vision-deuteranomalia body {
+  filter: url("#a11y-filter-deuteranomalia");
+}
+
+html.a11y-color-vision-protanopia body {
   filter: url("#a11y-filter-protanopia");
 }
 
-html.a11y-color-vision-deuteranopia {
+html.a11y-color-vision-protanomalia body {
+  filter: url("#a11y-filter-protanomalia");
+}
+
+html.a11y-color-vision-deuteranopia body {
   filter: url("#a11y-filter-deuteranopia");
 }
 
-html.a11y-color-vision-tritanopia {
+html.a11y-color-vision-tritanomalia body {
+  filter: url("#a11y-filter-tritanomalia");
+}
+
+html.a11y-color-vision-tritanopia body {
   filter: url("#a11y-filter-tritanopia");
 }
 

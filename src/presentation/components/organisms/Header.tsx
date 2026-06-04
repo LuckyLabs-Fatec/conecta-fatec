@@ -4,13 +4,37 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/presentation/hooks/useAuth";
 import { isAllowedAvatarUrl } from "@/presentation/lib/avatar-url";
-import { ChevronDown, User, LogOut, Settings, Menu, X } from "lucide-react";
+import { COLOR_VISION_MODES, type ColorVisionMode } from "@/presentation/lib/accessibility";
+import { useAccessibility } from "@/presentation/providers/AccessibilityProvider";
+import { Accessibility, ChevronDown, User, LogOut, Settings, Menu, X } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
+
+const COLOR_VISION_LABELS: Record<ColorVisionMode, string> = {
+  none: 'Desativado',
+  acromatomia: 'Acromatomia',
+  acromatopsia: 'Acromatopsia',
+  deuteranomalia: 'Deuteranomalia',
+  protanopia: 'Protanopia',
+  protanomalia: 'Protanomalia',
+  deuteranopia: 'Deuteranopia',
+  tritanomalia: 'Tritanomalia',
+  tritanopia: 'Tritanopia',
+};
 
 export const Header = () => {
   const { user, logout, isAuthenticated, hasPermission } = useAuth();
+  const {
+    colorVisionMode,
+    highContrast,
+    largeFont,
+    restoreDefaults,
+    setColorVisionMode,
+    setHighContrast,
+    setLargeFont,
+  } = useAccessibility();
   const pathname = usePathname();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isAccessibilityOpen, setIsAccessibilityOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -34,6 +58,7 @@ export const Header = () => {
   const handleLogout = async () => {
     await logout();
     setIsDropdownOpen(false);
+    setIsAccessibilityOpen(false);
     setIsMobileMenuOpen(false);
     window.location.href = '/';
   };
@@ -42,6 +67,7 @@ export const Header = () => {
     const handleClickOutside = (event: MouseEvent) => {
       if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
         setIsDropdownOpen(false);
+        setIsAccessibilityOpen(false);
         setIsMobileMenuOpen(false);
       }
     };
@@ -63,7 +89,11 @@ export const Header = () => {
           {navigationLinks.length > 0 && (
             <button
               type="button"
-              onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
+              onClick={() => {
+                setIsMobileMenuOpen((isOpen) => !isOpen);
+                setIsDropdownOpen(false);
+                setIsAccessibilityOpen(false);
+              }}
               className="cps-main-menu-icon order-first p-1.5 md:hidden"
               aria-expanded={isMobileMenuOpen}
               aria-controls="mobile-navigation"
@@ -98,12 +128,87 @@ export const Header = () => {
         </div>
 
         <div className="flex shrink-0 items-stretch">
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setIsAccessibilityOpen((isOpen) => !isOpen);
+                setIsDropdownOpen(false);
+                setIsMobileMenuOpen(false);
+              }}
+              className="cps-main-menu-user px-3"
+              aria-expanded={isAccessibilityOpen}
+              aria-controls="header-accessibility-menu"
+              aria-haspopup="true"
+              aria-label="Abrir configurações de acessibilidade"
+            >
+              <Accessibility size={18} aria-hidden="true" />
+              <span className="hidden lg:block">Acessibilidade</span>
+              <ChevronDown size={16} className={`transition-transform ${isAccessibilityOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </button>
+
+            {isAccessibilityOpen && (
+              <div
+                id="header-accessibility-menu"
+                className="absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-lg border border-[var(--cps-gray-light)] bg-white text-[var(--cps-gray-text)] shadow-[var(--cps-shadow-1)]"
+              >
+                <div className="border-b border-[var(--cps-gray-light)] px-4 py-3">
+                  <p className="font-medium text-[var(--cps-blue-base)]">Acessibilidade CPS</p>
+                </div>
+
+                <div className="flex flex-col gap-3 p-4">
+                  <label className="flex items-center justify-between gap-3">
+                    <span>Fonte grande</span>
+                    <input
+                      type="checkbox"
+                      checked={largeFont}
+                      onChange={(event) => setLargeFont(event.target.checked)}
+                    />
+                  </label>
+
+                  <label className="flex items-center justify-between gap-3">
+                    <span>Alto contraste</span>
+                    <input
+                      type="checkbox"
+                      checked={highContrast}
+                      onChange={(event) => setHighContrast(event.target.checked)}
+                    />
+                  </label>
+
+                  <label className="flex flex-col gap-1">
+                    <span>Modo de daltonismo</span>
+                    <select
+                      value={colorVisionMode}
+                      onChange={(event) => setColorVisionMode(event.target.value as ColorVisionMode)}
+                      className="rounded border border-[var(--cps-gray-light)] bg-white px-3 py-2"
+                    >
+                      {COLOR_VISION_MODES.map((mode) => (
+                        <option key={mode} value={mode}>
+                          {COLOR_VISION_LABELS[mode]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={restoreDefaults}
+                    className="rounded border border-[var(--cps-gray-light)] px-3 py-2 text-left text-[var(--cps-red-base)] hover:bg-[var(--cps-silver-base)]"
+                  >
+                    Restaurar
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
           {isAuthenticated && user ? (
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => {
                   setIsDropdownOpen(!isDropdownOpen);
                   setIsMobileMenuOpen(false);
+                  setIsAccessibilityOpen(false);
                 }}
                 className="cps-main-menu-user"
                 aria-expanded={isDropdownOpen}

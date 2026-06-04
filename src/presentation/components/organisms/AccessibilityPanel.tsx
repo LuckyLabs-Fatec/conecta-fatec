@@ -13,8 +13,13 @@ interface AccessibilityPanelProps {
 
 const COLOR_VISION_LABELS: Record<ColorVisionMode, string> = {
   none: 'Desativado',
+  acromatomia: 'Acromatomia',
+  acromatopsia: 'Acromatopsia',
+  deuteranomalia: 'Deuteranomalia',
   protanopia: 'Protanopia',
+  protanomalia: 'Protanomalia',
   deuteranopia: 'Deuteranopia',
+  tritanomalia: 'Tritanomalia',
   tritanopia: 'Tritanopia',
 };
 
@@ -63,21 +68,28 @@ export function AccessibilityPanel({ onPreferenceChange }: AccessibilityPanelPro
   };
 
   return (
-    <section className="bg-white border rounded-[30px] shadow-[var(--cps-shadow-1)] p-6">
-      <h2 className="text-lg font-semibold mb-4">Acessibilidade</h2>
+    <section className="bg-white border rounded-lg shadow-[var(--cps-shadow-1)] p-6">
+      <div className="mb-5 border-b border-[var(--cps-gray-light)] pb-4">
+        <p className="text-xs font-semibold uppercase text-[var(--cps-red-base)]">
+          Centro Paula Souza
+        </p>
+        <h2 className="mt-1 text-lg font-semibold">Acessibilidade</h2>
+      </div>
 
-      <div className="flex flex-col gap-4">
-        <label className="inline-flex items-center gap-2">
-          <input type="checkbox" checked={largeFont} onChange={onLargeFontChange} />
+      <fieldset className="flex flex-col gap-4">
+        <legend className="sr-only">Preferências visuais</legend>
+
+        <label className="flex items-center justify-between gap-4 rounded-lg border border-[var(--cps-gray-light)] px-4 py-3">
           <span>Fonte grande</span>
+          <input type="checkbox" checked={largeFont} onChange={onLargeFontChange} />
         </label>
 
-        <label className="inline-flex items-center gap-2">
-          <input type="checkbox" checked={highContrast} onChange={onHighContrastChange} />
+        <label className="flex items-center justify-between gap-4 rounded-lg border border-[var(--cps-gray-light)] px-4 py-3">
           <span>Alto contraste</span>
+          <input type="checkbox" checked={highContrast} onChange={onHighContrastChange} />
         </label>
 
-        <label className="flex flex-col gap-1" htmlFor={colorVisionModeId}>
+        <label className="flex flex-col gap-2 rounded-lg border border-[var(--cps-gray-light)] px-4 py-3" htmlFor={colorVisionModeId}>
           <span>Modo de daltonismo</span>
           <select
             id={colorVisionModeId}
@@ -92,13 +104,13 @@ export function AccessibilityPanel({ onPreferenceChange }: AccessibilityPanelPro
             ))}
           </select>
         </label>
-      </div>
+      </fieldset>
 
-      <div className="mt-6">
+      <div className="mt-6 flex justify-end">
         <button
           type="button"
           onClick={onRestoreDefaults}
-          className="rounded px-4 py-2 border border-[var(--cps-gray-light)] hover:bg-[var(--cps-silver-base)]"
+          className="rounded-lg px-4 py-2 border border-[var(--cps-gray-light)] text-[var(--cps-red-base)] hover:bg-[var(--cps-silver-base)]"
         >
           Restaurar padrão
         </button>

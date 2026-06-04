@@ -174,6 +174,9 @@ describe('mudancas frontend contracts', () => {
     const vlibras = source('src/presentation/components/atoms/VLibrasWidget.tsx');
 
     expect(provider).toContain('VLibrasWidget');
+    expect(provider).toContain('GlobalAccessibilityMenu');
+    expect(provider).toContain('fixed bottom-4 left-4');
+    expect(provider).toContain('aria-label="Abrir menu global de acessibilidade"');
     expect(provider).toContain('readAccessibilityPreferences');
     expect(provider).toContain('applyAccessibilityPreferences');
     expect(provider).toContain('restoreDefaultAccessibilityPreferences');
@@ -192,8 +195,13 @@ describe('mudancas frontend contracts', () => {
     expect(panel).toContain('Alto contraste');
     expect(panel).toContain('Modo de daltonismo');
     expect(panel).toContain('Desativado');
+    expect(panel).toContain('Acromatomia');
+    expect(panel).toContain('Acromatopsia');
+    expect(panel).toContain('Deuteranomalia');
     expect(panel).toContain('Protanopia');
+    expect(panel).toContain('Protanomalia');
     expect(panel).toContain('Deuteranopia');
+    expect(panel).toContain('Tritanomalia');
     expect(panel).toContain('Tritanopia');
     expect(panel).toContain('Restaurar padrão');
     expect(panel).toContain('useAccessibility');
@@ -268,16 +276,19 @@ describe('mudancas frontend contracts', () => {
     expect(globals).toContain('html.a11y-large-font {\n  font-size: 112.5%;');
 
     expect(globals).toContain(
-      'html.a11y-color-vision-protanopia {\n  filter: url("#a11y-filter-protanopia");\n}',
+      'html.a11y-color-vision-protanopia body {\n  filter: url("#a11y-filter-protanopia");\n}',
     );
     expect(globals).toContain(
-      'html.a11y-color-vision-deuteranopia {\n  filter: url("#a11y-filter-deuteranopia");\n}',
+      'html.a11y-color-vision-deuteranopia body {\n  filter: url("#a11y-filter-deuteranopia");\n}',
     );
     expect(globals).toContain(
-      'html.a11y-color-vision-tritanopia {\n  filter: url("#a11y-filter-tritanopia");\n}',
+      'html.a11y-color-vision-tritanopia body {\n  filter: url("#a11y-filter-tritanopia");\n}',
     );
     expect(
-      Array.from(globals.matchAll(/html\.a11y-color-vision-([\w-]+) \{/g), ([, mode]) => mode),
+      Array.from(
+        globals.matchAll(/html\.a11y-color-vision-([\w-]+) body \{/g),
+        ([, mode]) => mode,
+      ),
     ).toEqual([...COLOR_VISION_FILTER_MODES]);
     expect(
       Array.from(provider.matchAll(/<filter id="a11y-filter-([\w-]+)">/g), ([, mode]) => mode),
@@ -297,5 +308,25 @@ describe('mudancas frontend contracts', () => {
     expect(bootstrap).toContain('document.documentElement');
     expect(bootstrap).not.toContain('document.body');
     expect(bootstrap).not.toContain('DOMContentLoaded');
+  });
+
+  it('exposes accessibility controls in the global CPS header', () => {
+    const header = source('src/presentation/components/organisms/Header.tsx');
+
+    expect(header).toContain('Accessibility');
+    expect(header).toContain('colorVisionMode');
+    expect(header).toContain('setColorVisionMode');
+    expect(header).toContain('aria-label="Abrir configurações de acessibilidade"');
+    expect(header).toContain('aria-controls="header-accessibility-menu"');
+    expect(header).toContain('id="header-accessibility-menu"');
+    expect(header).toContain('Acromatomia');
+    expect(header).toContain('Acromatopsia');
+    expect(header).toContain('Deuteranomalia');
+    expect(header).toContain('Protanopia');
+    expect(header).toContain('Protanomalia');
+    expect(header).toContain('Deuteranopia');
+    expect(header).toContain('Tritanomalia');
+    expect(header).toContain('Tritanopia');
+    expect(header).toContain('Restaurar');
   });
 });
