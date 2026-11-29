@@ -6,8 +6,9 @@ import { useAuth } from "@/presentation/hooks/useAuth";
 import { isAllowedAvatarUrl } from "@/presentation/lib/avatar-url";
 import { COLOR_VISION_MODES, type ColorVisionMode } from "@/presentation/lib/accessibility";
 import { useAccessibility } from "@/presentation/providers/AccessibilityProvider";
+import { NotificationBell } from "@/presentation/components/molecules/NotificationBell";
 import { Accessibility, ChevronDown, User, LogOut, Settings, Menu, X } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 
 const COLOR_VISION_LABELS: Record<ColorVisionMode, string> = {
   none: 'Desativado',
@@ -36,6 +37,8 @@ export const Header = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isAccessibilityOpen, setIsAccessibilityOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const closeNotifications = useCallback(() => setIsNotificationsOpen(false), []);
   const [avatarError, setAvatarError] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -60,6 +63,7 @@ export const Header = () => {
     setIsDropdownOpen(false);
     setIsAccessibilityOpen(false);
     setIsMobileMenuOpen(false);
+    setIsNotificationsOpen(false);
     window.location.href = '/';
   };
 
@@ -69,6 +73,7 @@ export const Header = () => {
         setIsDropdownOpen(false);
         setIsAccessibilityOpen(false);
         setIsMobileMenuOpen(false);
+        setIsNotificationsOpen(false);
       }
     };
 
@@ -93,6 +98,7 @@ export const Header = () => {
                 setIsMobileMenuOpen((isOpen) => !isOpen);
                 setIsDropdownOpen(false);
                 setIsAccessibilityOpen(false);
+                setIsNotificationsOpen(false);
               }}
               className="cps-main-menu-icon order-first p-1.5 md:hidden"
               aria-expanded={isMobileMenuOpen}
@@ -135,6 +141,7 @@ export const Header = () => {
                 setIsAccessibilityOpen((isOpen) => !isOpen);
                 setIsDropdownOpen(false);
                 setIsMobileMenuOpen(false);
+                setIsNotificationsOpen(false);
               }}
               className="cps-main-menu-user px-3"
               aria-expanded={isAccessibilityOpen}
@@ -202,6 +209,20 @@ export const Header = () => {
             )}
           </div>
 
+          {isAuthenticated && user && (
+            <NotificationBell
+              enabled={isAuthenticated}
+              isOpen={isNotificationsOpen}
+              onToggle={() => {
+                setIsNotificationsOpen((isOpen) => !isOpen);
+                setIsDropdownOpen(false);
+                setIsAccessibilityOpen(false);
+                setIsMobileMenuOpen(false);
+              }}
+              onClose={closeNotifications}
+            />
+          )}
+
           {isAuthenticated && user ? (
             <div className="relative" ref={dropdownRef}>
               <button
@@ -209,6 +230,7 @@ export const Header = () => {
                   setIsDropdownOpen(!isDropdownOpen);
                   setIsMobileMenuOpen(false);
                   setIsAccessibilityOpen(false);
+                  setIsNotificationsOpen(false);
                 }}
                 className="cps-main-menu-user"
                 aria-expanded={isDropdownOpen}

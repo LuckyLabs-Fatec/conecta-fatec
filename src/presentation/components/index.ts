@@ -10,6 +10,7 @@ export { VLibrasWidget } from './atoms/VLibrasWidget';
 // Molecules
 export { Step } from './molecules/Step';
 export { Pagination } from './molecules/Pagination';
+export { NotificationBell } from './molecules/NotificationBell';
 export type { PaginationProps } from './molecules/Pagination';
 
 // Organisms
