@@ -3,12 +3,15 @@ import { Project, ProjectStatus } from "@/domain/projects/types";
 import { useAuth } from "@/presentation/hooks/useAuth";
 import Image from "next/image";
 import { Button } from "@/presentation/components";
+import { PROJECT_OUTCOME_LABELS } from "@/domain/projects/completion";
 
 interface ProjectModalProps {
   project: Project;
   onClose: () => void;
   onUpdateStatus?: (status: ProjectStatus) => void;
   onAddUpdate?: (message: string) => void;
+  /** Opens the completion form; projects can only be closed through it. */
+  onRequestComplete?: () => void;
 }
 
 const statusConfig: Record<ProjectStatus, { label: string; color: string }> = {
@@ -17,7 +20,7 @@ const statusConfig: Record<ProjectStatus, { label: string; color: string }> = {
   concluido: { label: 'Concluído', color: 'bg-[var(--cps-feedback-done-light)] text-[var(--cps-feedback-done)]' },
 };
 
-export const ProjectModal = ({ project, onClose, onUpdateStatus, onAddUpdate }: ProjectModalProps) => {
+export const ProjectModal = ({ project, onClose, onUpdateStatus, onAddUpdate, onRequestComplete }: ProjectModalProps) => {
   const { hasPermission } = useAuth();
   const [newUpdate, setNewUpdate] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<ProjectStatus>(project.status);
@@ -27,7 +30,9 @@ export const ProjectModal = ({ project, onClose, onUpdateStatus, onAddUpdate }: 
   const isMediator = hasPermission('mediador');
   const isCommunity = hasPermission('comunidade');
 
-  const canEditStatus = isCoordinator || isMediator;
+  const isCompleted = project.status === 'concluido';
+  const canEditStatus = (isCoordinator || isMediator) && !isCompleted;
+  const canComplete = (isCoordinator || isMediator) && !isCompleted && Boolean(onRequestComplete);
   const canAddUpdate = isCoordinator || isMediator || isCommunity;
   const canAssign = isCoordinator && project.status === 'pendente';
 
@@ -134,9 +139,11 @@ export const ProjectModal = ({ project, onClose, onUpdateStatus, onAddUpdate }: 
                         onChange={handleStatusChange}
                         className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-[var(--cps-gray-light)] focus:outline-none focus:ring-[var(--cps-blue-base)] focus:border-[var(--cps-blue-base)] sm:text-sm rounded-[24px]"
                       >
-                        {Object.entries(statusConfig).map(([key, config]) => (
-                          <option key={key} value={key}>{config.label}</option>
-                        ))}
+                        {Object.entries(statusConfig)
+                          .filter(([key]) => key !== 'concluido')
+                          .map(([key, config]) => (
+                            <option key={key} value={key}>{config.label}</option>
+                          ))}
                       </select>
                     ) : (
                       <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${statusConfig[project.status].color}`}>
@@ -144,6 +151,20 @@ export const ProjectModal = ({ project, onClose, onUpdateStatus, onAddUpdate }: 
                       </span>
                     )}
                   </div>
+
+                  {canComplete && (
+                    <div className="mb-4">
+                      <Button
+                        label="Concluir projeto"
+                        variant="primary"
+                        size="small"
+                        onClick={onRequestComplete}
+                      />
+                      <p className="text-xs text-[var(--cps-gray-text)] mt-1">
+                        Exige resumo, detalhes técnicos e resultado do projeto.
+                      </p>
+                    </div>
+                  )}
 
                   <div className="mb-4">
                     <h4 className="font-medium text-[var(--cps-gray-text)] mb-2">Progresso: {project.progress}%</h4>
@@ -156,6 +177,33 @@ export const ProjectModal = ({ project, onClose, onUpdateStatus, onAddUpdate }: 
                   </div>
                 </div>
               </div>
+
+              {project.completion && (
+                <section className="mb-6 bg-[var(--cps-silver-base)] rounded-[30px] p-5 space-y-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-semibold text-[var(--cps-blue-base)]">Conclusão</h3>
+                    {project.completion.outcome && (
+                      <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${project.completion.outcome === 'SUCCESS' ? 'bg-[var(--cps-feedback-done-light)] text-[var(--cps-feedback-done)]' : 'bg-[var(--cps-feedback-progress-light)] text-[var(--cps-feedback-progress)]'}`}>
+                        {PROJECT_OUTCOME_LABELS[project.completion.outcome]}
+                      </span>
+                    )}
+                    <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-white text-[var(--cps-blue-base)]">
+                      {project.completion.publishToCommunity ? 'Publicado na vitrine' : 'Não publicado'}
+                    </span>
+                    {project.completion.completedAt && (
+                      <span className="text-xs text-[var(--cps-gray-text)]">em {formatDate(project.completion.completedAt)}</span>
+                    )}
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-medium text-[var(--cps-gray-text)]">Resumo</h4>
+                    <p className="text-[var(--cps-gray-text)] whitespace-pre-line">{project.completion.summary}</p>
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-medium text-[var(--cps-gray-text)]">Detalhes técnicos</h4>
+                    <p className="text-[var(--cps-gray-text)] whitespace-pre-line">{project.completion.technicalDetails}</p>
+                  </div>
+                </section>
+              )}
 
               {project.images.length > 0 && (
                 <div className="mb-6">

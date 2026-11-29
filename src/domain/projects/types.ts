@@ -1,3 +1,5 @@
+import type { ProjectOutcome } from './completion';
+
 export const PROJECT_STATUSES = ['pendente', 'em_desenvolvimento', 'concluido'] as const;
 
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
@@ -15,6 +17,14 @@ export interface ProjectStudent {
   semester: string;
 }
 
+export interface ProjectCompletion {
+  summary: string;
+  technicalDetails: string;
+  outcome?: ProjectOutcome;
+  publishToCommunity: boolean;
+  completedAt?: string;
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -26,6 +36,7 @@ export interface Project {
   progress: number;
   images: string[];
   updates: ProjectUpdate[];
+  completion?: ProjectCompletion;
   assignedTo?: {
     mediatorId?: string;
     coordinatorId?: string;

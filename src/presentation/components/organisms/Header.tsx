@@ -47,6 +47,7 @@ export const Header = () => {
 
   const isHomePage = pathname === '/';
   const navigationLinks = [
+    { href: '/vitrine', label: 'Vitrine' },
     isAuthenticated
       ? { href: '/acompanhar-projetos', label: 'Propostas' }
       : null,

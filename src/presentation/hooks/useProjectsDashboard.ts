@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { ProjectOutcome } from '@/domain/projects/completion';
 import { normalizeProjectStatus, serializeProjectStatus } from '@/domain/projects/status';
 import { Project, ProjectStatus } from '@/domain/projects/types';
 import { normalizeProposalStatus, serializeProposalStatus } from '@/domain/proposals/status';
@@ -23,6 +24,11 @@ type ApiProject = {
   description: string;
   deadline?: string | null;
   status: string;
+  completionSummary?: string | null;
+  technicalDetails?: string | null;
+  outcome?: ProjectOutcome | null;
+  publishToCommunity?: boolean;
+  completedAt?: string | null;
 };
 
 type ApiProposal = {
@@ -72,6 +78,15 @@ const mapProject = (item: ApiProject): Project => {
     progress: status === 'concluido' ? 100 : 0,
     images: [],
     updates: [],
+    completion: item.completionSummary
+      ? {
+        summary: item.completionSummary,
+        technicalDetails: item.technicalDetails ?? '',
+        outcome: item.outcome ?? undefined,
+        publishToCommunity: item.publishToCommunity ?? false,
+        completedAt: item.completedAt ?? undefined,
+      }
+      : undefined,
   };
 };
 

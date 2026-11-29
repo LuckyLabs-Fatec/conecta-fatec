@@ -11,6 +11,7 @@ import { Pagination } from "@/presentation/components";
 import { Project, ProjectStatus } from "@/domain/projects/types";
 import { ProjectCard } from "@/presentation/components/molecules/ProjectCard";
 import { ProjectModal } from "@/presentation/components/organisms/ProjectModal";
+import { CompleteProjectModal } from "@/presentation/components/organisms/CompleteProjectModal";
 import { Proposal, ProposalStatus } from "@/domain/proposals/types";
 import { ProposalList } from "@/presentation/components/organisms/ProposalList";
 import { ProposalModal } from "@/presentation/components/organisms/ProposalModal";
@@ -50,6 +51,7 @@ export default function ProjectsPage() {
         : proposalStatusConfig;
 
     const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+    const [completingProject, setCompletingProject] = useState<Project | null>(null);
 
     const [selectedProposal, setSelectedProposal] = useState<Proposal | null>(null);
 
@@ -276,6 +278,16 @@ export default function ProjectsPage() {
                         onClose={() => setSelectedProject(null)}
                         onUpdateStatus={handleUpdateStatus}
                         onAddUpdate={handleAddUpdate}
+                        onRequestComplete={() => setCompletingProject(selectedProject)}
+                    />
+                )}
+
+                {completingProject && (
+                    <CompleteProjectModal
+                        projectId={completingProject.id}
+                        projectTitle={completingProject.title}
+                        onClose={() => setCompletingProject(null)}
+                        onCompleted={() => setSelectedProject(null)}
                     />
                 )}
 

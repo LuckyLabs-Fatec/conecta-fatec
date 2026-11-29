@@ -2,9 +2,18 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Header, useToast } from '@/presentation/components';
+import { normalizeProjectStatus } from '@/domain/projects/status';
+import type { ProjectStatus } from '@/domain/projects/types';
+import { Button, Header, useToast } from '@/presentation/components';
+import { CompleteProjectModal } from '@/presentation/components/organisms/CompleteProjectModal';
 import { useAuth } from '@/presentation/hooks/useAuth';
 import http from '@/presentation/lib/http';
+
+const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
+  pendente: 'Pendente',
+  em_desenvolvimento: 'Em desenvolvimento',
+  concluido: 'Concluído',
+};
 
 type Teammate = {
   id: string;
@@ -28,6 +37,8 @@ export default function StudentAssignmentsPage() {
 
   const [assignments, setAssignments] = useState<ProjectAssignment[]>([]);
   const [loadingAssignments, setLoadingAssignments] = useState(true);
+  const [completingAssignment, setCompletingAssignment] = useState<ProjectAssignment | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const canAccessAssignments = hasPermission('estudante');
 
@@ -54,7 +65,7 @@ export default function StudentAssignmentsPage() {
     };
 
     void loadAssignments();
-  }, [canAccessAssignments, show]);
+  }, [canAccessAssignments, show, reloadKey]);
 
   if (isLoading || !canAccessAssignments) {
     return null;
@@ -85,7 +96,7 @@ export default function StudentAssignmentsPage() {
                   <div className="flex items-start justify-between gap-3">
                     <h2 className="text-lg font-semibold text-[var(--cps-blue-base)]">{assignment.projectTitle}</h2>
                     <span className="inline-flex items-center rounded-full bg-[var(--cps-silver-base)] text-[var(--cps-blue-base)] text-xs px-2.5 py-1 font-medium">
-                      {assignment.projectStatus}
+                      {PROJECT_STATUS_LABELS[normalizeProjectStatus(assignment.projectStatus)]}
                     </span>
                   </div>
 
@@ -108,11 +119,31 @@ export default function StudentAssignmentsPage() {
                       ))}
                     </ul>
                   </div>
+
+                  {normalizeProjectStatus(assignment.projectStatus) !== 'concluido' && (
+                    <div className="flex justify-end pt-1">
+                      <Button
+                        label="Concluir projeto"
+                        variant="primary"
+                        size="small"
+                        onClick={() => setCompletingAssignment(assignment)}
+                      />
+                    </div>
+                  )}
                 </article>
               ))}
             </div>
           )}
         </section>
+
+        {completingAssignment && (
+          <CompleteProjectModal
+            projectId={completingAssignment.projectId}
+            projectTitle={completingAssignment.projectTitle}
+            onClose={() => setCompletingAssignment(null)}
+            onCompleted={() => setReloadKey((key) => key + 1)}
+          />
+        )}
       </main>
     </>
   );
