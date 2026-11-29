@@ -55,7 +55,10 @@ export default function LoginPage () {
             setAuthError(null);
         },
         onSuccess: () => {
-            router.push('/');
+            // Invalida o cache do roteador: prefetches feitos antes do login
+            // (ex.: /submeter-proposta) guardaram o redirect do middleware para /autenticacao.
+            router.refresh();
+            router.replace('/');
         },
         onError: (err: Error) => {
             setAuthError(err.message);
