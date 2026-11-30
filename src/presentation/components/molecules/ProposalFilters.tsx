@@ -1,4 +1,5 @@
 import { Search, Filter } from 'lucide-react';
+import { formatCount } from '@/presentation/lib/pluralize';
 
 interface ProposalFiltersProps {
   search: string;
@@ -61,7 +62,7 @@ export const ProposalFilters = ({
 
       <div className="mt-4 flex items-center justify-between gap-4">
         <p className="text-sm text-[var(--cps-gray-text)]">
-          {resultCount} proposta(s) encontrada(s)
+          {formatCount(resultCount, 'proposta encontrada', 'propostas encontradas')}
         </p>
 
         <div className="flex gap-2">

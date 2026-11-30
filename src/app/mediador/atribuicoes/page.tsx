@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Header, useToast } from '@/presentation/components';
 import { useAuth } from '@/presentation/hooks/useAuth';
 import http from '@/presentation/lib/http';
+import { formatCount } from '@/presentation/lib/pluralize';
 
 type ProjectItem = {
   id: string;
@@ -156,7 +157,7 @@ export default function MediatorAssignmentsPage() {
 
       show({
         kind: 'success',
-        message: `Atribuição salva para ${response.data.assignments.length} estudante(s).`,
+        message: `Atribuição salva para ${formatCount(response.data.assignments.length, 'estudante', 'estudantes')}.`,
       });
 
       setSelectedStudentIds([]);
@@ -262,7 +263,7 @@ export default function MediatorAssignmentsPage() {
 
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
               <div className="text-sm text-[var(--cps-gray-text)]">
-                {selectedCount} estudante(s) selecionado(s)
+                {formatCount(selectedCount, 'estudante selecionado', 'estudantes selecionados')}
                 {selectedStudentsPreview.length > 0 && (
                   <span>
                     {' '}

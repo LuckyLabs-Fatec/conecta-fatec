@@ -18,6 +18,7 @@ import { ProposalModal } from "@/presentation/components/organisms/ProposalModal
 import { DashboardTabs } from "@/presentation/components/organisms/DashboardTabs";
 import { useAuth } from "@/presentation/hooks/useAuth";
 import { useProjectsDashboard } from "@/presentation/hooks/useProjectsDashboard";
+import { formatCount } from "@/presentation/lib/pluralize";
 
 const projectStatusConfig: Record<ProjectStatus, { label: string }> = {
     pendente: { label: 'Pendente' },
@@ -211,7 +212,7 @@ export default function ProjectsPage() {
 
                         <div className="flex justify-between items-center">
                             <span className="text-sm text-[var(--cps-gray-text)]">
-                                {total} item(s) encontrado(s)
+                                {formatCount(total, 'item encontrado', 'itens encontrados')}
                             </span>
                             <button
                                 onClick={() => { setPage(1); form.reset(); }}
@@ -262,12 +263,25 @@ export default function ProjectsPage() {
                             </div>
                         )
                     ) : (
-                        <ProposalList
-                            proposals={proposals}
-                            loading={loading}
-                            error={error}
-                            onViewDetails={setSelectedProposal}
-                        />
+                        <>
+                            <ProposalList
+                                proposals={proposals}
+                                loading={loading}
+                                error={error}
+                                onViewDetails={setSelectedProposal}
+                            />
+                            {!loading && !error && totalPages > 1 && (
+                                <Pagination
+                                    className="mt-6"
+                                    page={page}
+                                    totalPages={totalPages}
+                                    pageSize={pageSize}
+                                    onPageChange={(p) => setPage(p)}
+                                    onPageSizeChange={(s) => setPageSize(s)}
+                                    pageSizeOptions={[6, 9, 12, 24]}
+                                />
+                            )}
+                        </>
                     )}
                 </div>
 
