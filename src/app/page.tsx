@@ -2,7 +2,7 @@
 
 import { Button } from "@/presentation/components";
 import { Header } from "@/presentation/components";
-import { ClipboardList, Library, Hammer, ArrowRight } from "lucide-react";
+import { ClipboardList, Library, Hammer, ArrowRight, BellRing } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/presentation/hooks/useAuth";
 
@@ -65,9 +65,9 @@ export default function LandingPage() {
               </h2>
               <div className="mt-6 space-y-4">
                 {[
-                  ['1', 'Comunidade registra uma necessidade real.'],
-                  ['2', 'Mediação organiza e qualifica a proposta.'],
-                  ['3', 'Estudantes acompanham e desenvolvem a solução.'],
+                  ['1', 'Você conta qual problema ou melhoria percebeu no seu bairro, escola ou cidade.'],
+                  ['2', 'A equipe da Fatec analisa a ideia e escolhe o curso mais adequado para ela.'],
+                  ['3', 'Estudantes transformam a ideia em um projeto e você acompanha cada etapa.'],
                 ].map(([step, text]) => (
                   <div key={step} className="flex gap-3">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--cps-blue-base)] text-sm font-bold text-white">
@@ -134,43 +134,48 @@ export default function LandingPage() {
           aria-labelledby="how-it-works-title"
         >
           <h2 id="how-it-works-title" className="text-3xl font-bold text-[var(--cps-blue-base)]">Como Funciona</h2>
+          <p className="mt-4 max-w-3xl text-lg leading-8 text-[var(--cps-gray-text)]">
+            Qualquer pessoa pode sugerir uma melhoria. Veja, em quatro passos, o caminho da sua ideia até virar um projeto feito por estudantes da Fatec.
+          </p>
           <ol
-            className="relative mt-10 w-full max-w-4xl space-y-8 border-l border-[var(--cps-gray-light)] pl-6 text-left md:pl-10"
-            aria-label="Linha do tempo do processo Fatec Conecta"
+            className="mt-10 grid w-full max-w-5xl grid-cols-1 gap-6 text-left sm:grid-cols-2"
+            aria-label="Passo a passo do Fatec Conecta"
           >
-            <li className="relative">
-              <header className="flex items-center gap-3">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--cps-blue-base)] text-white shadow-[var(--cps-shadow-1)]">
-                  <ClipboardList size={20} aria-hidden="true" />
+            {[
+              {
+                icon: ClipboardList,
+                title: 'Você envia sua ideia',
+                text: 'Preencha um formulário simples contando o problema, onde ele acontece e quem é afetado. Se quiser, anexe fotos ou documentos. Leva poucos minutos.',
+              },
+              {
+                icon: Library,
+                title: 'A Fatec analisa',
+                text: 'A equipe de mediação lê a sua proposta, confere se ela pode virar um projeto acadêmico e a encaminha para o curso mais adequado.',
+              },
+              {
+                icon: Hammer,
+                title: 'Estudantes desenvolvem',
+                text: 'Uma turma da Fatec, orientada por professores, planeja e cria uma solução para o problema que você apontou.',
+              },
+              {
+                icon: BellRing,
+                title: 'Você acompanha',
+                text: 'Em "Minhas propostas" você vê o status da sua ideia (em análise, pré-aprovada, aprovada ou rejeitada) e recebe notificações a cada mudança.',
+              },
+            ].map(({ icon: Icon, title, text }, index) => (
+              <li key={title} className="cps-card flex gap-4 p-6">
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--cps-blue-base)] text-white shadow-[var(--cps-shadow-1)]">
+                  <Icon size={20} aria-hidden="true" />
                 </span>
-                <h3 className="font-semibold text-[var(--cps-blue-base)]">Sugestão da Comunidade</h3>
-              </header>
-              <p className="mt-2 leading-relaxed text-[var(--cps-gray-text)]">
-                Cidadãos e organizações locais enviam ideias de melhoria e relatam desafios reais da cidade.
-              </p>
-            </li>
-            <li className="relative">
-              <header className="flex items-center gap-3">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--cps-blue-base)] text-white shadow-[var(--cps-shadow-1)]">
-                  <Library size={20} aria-hidden="true" />
-                </span>
-                <h3 className="font-semibold text-[var(--cps-blue-base)]">Análise Acadêmica</h3>
-              </header>
-              <p className="mt-2 leading-relaxed text-[var(--cps-gray-text)]">
-                Mediação e coordenação analisam e priorizam as sugestões. As turmas transformam as ideias em escopo de projeto.
-              </p>
-            </li>
-            <li className="relative">
-              <header className="flex items-center gap-3">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--cps-blue-base)] text-white shadow-[var(--cps-shadow-1)]">
-                  <Hammer size={20} aria-hidden="true" />
-                </span>
-                <h3 className="font-semibold text-[var(--cps-blue-base)]">Desenvolvimento de Soluções</h3>
-              </header>
-              <p className="mt-2 leading-relaxed text-[var(--cps-gray-text)]">
-                Estudantes desenvolvem protótipos e soluções aplicadas, acompanhando resultados e impacto na comunidade.
-              </p>
-            </li>
+                <div>
+                  <h3 className="font-semibold text-[var(--cps-blue-base)]">
+                    <span className="sr-only">Passo </span>
+                    {index + 1}. {title}
+                  </h3>
+                  <p className="mt-2 leading-relaxed text-[var(--cps-gray-text)]">{text}</p>
+                </div>
+              </li>
+            ))}
           </ol>
           <div className="mt-8">
             <p className="mb-4 text-lg text-[var(--cps-gray-text)]">
@@ -196,7 +201,7 @@ export default function LandingPage() {
           aria-labelledby="cta-title"
         >
           <h2 id="cta-title" className="text-3xl font-bold text-[var(--cps-blue-base)]">Faça Parte da Mudança</h2>
-          <p className="max-w-3xl text-xl leading-8 text-[var(--cps-gray-text)]">
+          <p className="mt-4 mb-8 max-w-3xl text-xl leading-8 text-[var(--cps-gray-text)]">
             Sua voz importa! Compartilhe suas ideias de melhoria para a comunidade e ajude os estudantes da Fatec a criar soluções que fazem a diferença. Juntos, construímos uma sociedade mais justa e eficaz.
           </p>
           <Link href="/submeter-proposta">
