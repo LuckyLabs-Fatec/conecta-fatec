@@ -114,7 +114,7 @@ export default function SuggestImprovementPage() {
 
             const userHadPhone = user?.user_metadata?.phone;
 
-            await createProposal.mutateAsync({
+            const { attachmentsError } = await createProposal.mutateAsync({
                 data,
                 authorEmail: user.email,
             });
@@ -136,10 +136,17 @@ export default function SuggestImprovementPage() {
                 }
             }
 
-            show({
-                message: 'Sua proposta foi enviada com sucesso! Agora ela está aguardando revisão. Quando tivermos uma novidade você será notificado pelo seu email',
-                kind: 'success'
-            });
+            if (attachmentsError) {
+                show({
+                    message: `Sua proposta foi enviada, mas os anexos não puderam ser salvos: ${attachmentsError}`,
+                    kind: 'warning'
+                });
+            } else {
+                show({
+                    message: 'Sua proposta foi enviada com sucesso! Agora ela está aguardando revisão. Quando tivermos uma novidade você será notificado pelo seu email',
+                    kind: 'success'
+                });
+            }
             router.push('/minhas-propostas');
         } catch (error) {
             show({

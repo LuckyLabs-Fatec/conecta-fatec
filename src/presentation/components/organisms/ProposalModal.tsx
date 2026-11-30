@@ -5,6 +5,7 @@ import { Proposal, ProposalStatus } from "@/domain/proposals/types";
 import { useAuth } from "@/presentation/hooks/useAuth";
 import Image from "next/image";
 import { Button } from "@/presentation/components";
+import { ProposalAttachments } from "@/presentation/components/molecules/ProposalAttachments";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -162,6 +163,11 @@ export const ProposalModal = ({ proposal, onClose, onUpdateStatus }: ProposalMod
                             </div>
                         </div>
                     )}
+
+                    <div className="mb-6">
+                        <h3 className="font-semibold text-[var(--cps-blue-base)] mb-3">Anexos</h3>
+                        <ProposalAttachments proposalId={proposal.id} />
+                    </div>
 
                     {/* Action Section */}
                     {canReview && (
