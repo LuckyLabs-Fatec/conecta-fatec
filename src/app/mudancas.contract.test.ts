@@ -139,13 +139,14 @@ describe('mudancas frontend contracts', () => {
 
     expect(schema).toContain('proposalStatusEnum');
     expect(schema).toContain('projectStatusEnum');
-    expect(page).toContain('activeStatusConfig = visibleActiveTab === \'projects\'');
-    expect(page).toContain('Object.entries(activeStatusConfig)');
+    expect(page).toContain('PROPOSAL_FILTERS');
+    expect(page).toContain('PROJECT_FILTERS');
+    expect(page).toContain('statusFilters: Array<[string, StatusMeta]> = isProjectsTab');
     expect(page).toContain('isSocietyUser');
     expect(page).toContain('isStudentUser');
-    expect(page).toContain("canListAllProposals = hasPermission('mediador')");
-    expect(page).toContain("forcedProposalStatus = isStudentUser ? 'aprovado' : undefined");
-    expect(page).toContain("pageTitle = isSocietyUser ? 'Minhas propostas' : 'Ver propostas'");
+    expect(page).toContain("isMediator = hasPermission('mediador')");
+    expect(page).toContain("forcedProposalStatus: ProposalStatus | undefined = isStudentUser ? 'aprovado' : undefined");
+    expect(page).toContain("pageTitle = isSocietyUser ? 'Minhas propostas'");
   });
 
   it('removes auth side red band, centers forms, remembers only email, and toggles passwords', () => {

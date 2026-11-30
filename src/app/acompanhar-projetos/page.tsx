@@ -1,37 +1,58 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from "next/link";
-import { Header, useToast } from "@/presentation/components";
-import { Filter, Search, Eye, Plus } from "lucide-react";
+import { Plus, Search, Users, X } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Header, Pagination, useToast } from "@/presentation/components";
 import { projectsFiltersSchema, type ProjectsFiltersFormValues } from "@/domain/projects/schemas/filters.schema";
-import { usePagination } from "@/presentation/hooks/usePagination";
-import { Pagination } from "@/presentation/components";
 import { Project, ProjectStatus } from "@/domain/projects/types";
-import { ProjectCard } from "@/presentation/components/molecules/ProjectCard";
-import { ProjectModal } from "@/presentation/components/organisms/ProjectModal";
-import { CompleteProjectModal } from "@/presentation/components/organisms/CompleteProjectModal";
 import { Proposal, ProposalStatus } from "@/domain/proposals/types";
+import { PROJECT_STATUS_META, PROPOSAL_STATUS_META, StatusMeta } from "@/presentation/components/atoms/StatusBadge";
+import { DashboardEmptyState, DashboardSkeleton } from "@/presentation/components/molecules/DashboardStates";
+import { ProjectCard } from "@/presentation/components/molecules/ProjectCard";
+import { CompleteProjectModal } from "@/presentation/components/organisms/CompleteProjectModal";
+import { DashboardTabs } from "@/presentation/components/organisms/DashboardTabs";
+import { ProjectModal } from "@/presentation/components/organisms/ProjectModal";
 import { ProposalList } from "@/presentation/components/organisms/ProposalList";
 import { ProposalModal } from "@/presentation/components/organisms/ProposalModal";
-import { DashboardTabs } from "@/presentation/components/organisms/DashboardTabs";
 import { useAuth } from "@/presentation/hooks/useAuth";
-import { useProjectsDashboard } from "@/presentation/hooks/useProjectsDashboard";
+import { usePagination } from "@/presentation/hooks/usePagination";
+import { CreateProjectInput, useProjectsDashboard } from "@/presentation/hooks/useProjectsDashboard";
+import { getApiErrorMessage } from "@/presentation/lib/apiError";
 import { formatCount } from "@/presentation/lib/pluralize";
 
-const projectStatusConfig: Record<ProjectStatus, { label: string }> = {
-    pendente: { label: 'Pendente' },
-    em_desenvolvimento: { label: 'Em Desenvolvimento' },
-    concluido: { label: 'Concluído' },
+type Tab = 'proposals' | 'projects';
+
+const PAGE_SIZE_OPTIONS = [6, 9, 12, 24];
+const SEARCH_DEBOUNCE_MS = 300;
+
+/** Order in which statuses appear as filter chips (follows the journey). */
+const PROPOSAL_FILTERS: ProposalStatus[] = ['em_analise', 'pre_aprovado', 'aprovado', 'rejeitado'];
+const PROJECT_FILTERS: ProjectStatus[] = ['pendente', 'em_desenvolvimento', 'concluido'];
+
+const useDebouncedValue = <T,>(value: T, delay: number): T => {
+    const [debounced, setDebounced] = useState(value);
+    useEffect(() => {
+        const timer = setTimeout(() => setDebounced(value), delay);
+        return () => clearTimeout(timer);
+    }, [value, delay]);
+    return debounced;
 };
 
-const proposalStatusConfig: Record<ProposalStatus, { label: string }> = {
-    pre_aprovado: { label: 'Pré-aprovado' },
-    aprovado: { label: 'Aprovado' },
-    rejeitado: { label: 'Rejeitado' },
-    em_analise: { label: 'Em Análise' },
-};
+const FilterChip = ({ active, label, title, onClick }: { active: boolean; label: string; title?: string; onClick: () => void }) => (
+    <button
+        type="button"
+        aria-pressed={active}
+        title={title}
+        onClick={onClick}
+        className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--cps-blue-highlight)] ${active
+            ? 'border-[var(--cps-blue-base)] bg-[var(--cps-blue-base)] text-white'
+            : 'border-[var(--cps-gray-light)] bg-white text-[var(--cps-gray-text)] hover:border-[var(--cps-blue-base)] hover:text-[var(--cps-blue-base)]'}`}
+    >
+        {label}
+    </button>
+);
 
 export default function ProjectsPage() {
     const { user, isLoading: isAuthLoading, hasPermission } = useAuth();
@@ -39,21 +60,17 @@ export default function ProjectsPage() {
     const userRole = (user?.user_metadata?.role ?? user?.role ?? '').toLowerCase();
     const isSocietyUser = userRole === 'comunidade';
     const isStudentUser = userRole === 'estudante';
+    const isMediator = hasPermission('mediador');
     const canListProjects = hasPermission('estudante');
-    const canListAllProposals = hasPermission('mediador');
-    const forcedProposalStatus = isStudentUser ? 'aprovado' : undefined;
-    const pageTitle = isSocietyUser ? 'Minhas propostas' : 'Ver propostas';
-    const [activeTab, setActiveTab] = useState<'proposals' | 'projects'>(() =>
-        canListProjects ? 'projects' : 'proposals',
-    );
-    const visibleActiveTab = canListProjects ? activeTab : 'proposals';
-    const activeStatusConfig = visibleActiveTab === 'projects'
-        ? projectStatusConfig
-        : proposalStatusConfig;
+    const forcedProposalStatus: ProposalStatus | undefined = isStudentUser ? 'aprovado' : undefined;
+
+    // Mediators start on their review inbox; students on the projects they can join.
+    const [activeTab, setActiveTab] = useState<Tab | null>(null);
+    const defaultTab: Tab = canListProjects && !isMediator ? 'projects' : 'proposals';
+    const visibleActiveTab: Tab = canListProjects ? activeTab ?? defaultTab : 'proposals';
 
     const [selectedProject, setSelectedProject] = useState<Project | null>(null);
     const [completingProject, setCompletingProject] = useState<Project | null>(null);
-
     const [selectedProposal, setSelectedProposal] = useState<Proposal | null>(null);
 
     const form = useForm<ProjectsFiltersFormValues>({
@@ -62,13 +79,15 @@ export default function ProjectsPage() {
         mode: 'onChange',
     });
     const filters = useWatch({ control: form.control });
-    const {
-        page,
-        setPage,
-        pageSize,
-        setPageSize,
-        setTotals,
-    } = usePagination({ initialPage: 1, initialPageSize: 6, pageSizeOptions: [6, 9, 12, 24] });
+    const search = useDebouncedValue((filters.search ?? '').trim(), SEARCH_DEBOUNCE_MS);
+    const statusFilter = filters.status ?? '';
+
+    const { page, setPage, pageSize, setPageSize, setTotals } = usePagination({
+        initialPage: 1,
+        initialPageSize: 6,
+        pageSizeOptions: PAGE_SIZE_OPTIONS,
+    });
+
     const {
         projects,
         proposals,
@@ -78,211 +97,245 @@ export default function ProjectsPage() {
         error,
         updateProjectStatus,
         updateProposalStatus,
+        createProject,
     } = useProjectsDashboard({
         activeTab: visibleActiveTab,
         canListProjects,
-        canListAllProposals: canListAllProposals || isStudentUser,
+        canListAllProposals: isMediator || isStudentUser,
         enabled: !isAuthLoading,
         hasUser: Boolean(user),
         page,
         pageSize,
-        search: filters.search ?? '',
-        status: visibleActiveTab === 'proposals' ? forcedProposalStatus ?? filters.status ?? '' : filters.status ?? '',
+        search: search.length >= 2 ? search : '',
+        status: visibleActiveTab === 'proposals' ? forcedProposalStatus ?? statusFilter : statusFilter,
     });
 
     useEffect(() => {
         setTotals(total, totalPages);
     }, [setTotals, total, totalPages]);
 
-    const handleUpdateStatus = async (newStatus: ProjectStatus) => {
-        if (selectedProject) {
-            try {
-                await updateProjectStatus({ projectId: selectedProject.id, status: newStatus });
+    const switchTab = (tab: Tab, nextSearch = '') => {
+        setActiveTab(tab);
+        setPage(1);
+        form.reset({ status: '', search: nextSearch });
+    };
 
-                const updatedProject = { ...selectedProject, status: newStatus };
-                setSelectedProject(updatedProject);
-                show({ message: 'Status atualizado com sucesso!', kind: 'success' });
-            } catch (error) {
-                console.error(error);
-                show({ message: 'Erro ao atualizar status', kind: 'error' });
-            }
+    const setStatusFilter = (status: string) => {
+        form.setValue('status', status as ProjectsFiltersFormValues['status']);
+        setPage(1);
+    };
+
+    const handleUpdateProjectStatus = async (newStatus: ProjectStatus) => {
+        if (!selectedProject) return;
+        try {
+            await updateProjectStatus({ projectId: selectedProject.id, status: newStatus });
+            setSelectedProject({ ...selectedProject, status: newStatus });
+            show({ message: 'Status do projeto atualizado.', kind: 'success' });
+        } catch (updateError) {
+            show({ message: getApiErrorMessage(updateError, 'Erro ao atualizar o status do projeto.'), kind: 'error' });
         }
     };
 
-    const handleAddUpdate = async (message: string) => {
-        if (selectedProject) {
-            const newUpdate = {
-                id: Date.now().toString(),
-                date: new Date().toISOString(),
-                message,
-                author: user?.user_metadata?.name || 'Usuário'
-            };
-            const updatedProject = {
-                ...selectedProject,
-                updates: [newUpdate, ...selectedProject.updates]
-            };
-            setSelectedProject(updatedProject);
-            show({ message: 'Atualização adicionada (localmente)', kind: 'success' });
+    const handleReviewProposal = async (status: ProposalStatus, message: string) => {
+        if (!selectedProposal) return;
+        try {
+            await updateProposalStatus({ proposalId: selectedProposal.id, status, message });
+            setSelectedProposal({
+                ...selectedProposal,
+                status,
+                mediatorNotes: message,
+                reviewedAt: new Date().toISOString(),
+            });
+            show({ message: `Proposta marcada como "${PROPOSAL_STATUS_META[status].label.toLowerCase()}". O autor foi notificado.`, kind: 'success' });
+        } catch (reviewError) {
+            show({ message: getApiErrorMessage(reviewError, 'Erro ao atualizar a proposta.'), kind: 'error' });
+            throw reviewError;
         }
     };
 
-    const handleProposalStatusUpdate = async (status: ProposalStatus, message?: string) => {
-        if (selectedProposal) {
-            try {
-                await updateProposalStatus({ proposalId: selectedProposal.id, status, message });
-
-                const updated = { ...selectedProposal, status, mediatorNotes: message };
-                setSelectedProposal(updated);
-                show({ message: 'Proposta atualizada com sucesso!', kind: 'success' });
-            } catch (error) {
-                console.error(error);
-                show({ message: 'Erro ao atualizar proposta', kind: 'error' });
-            }
+    const handleCreateProject = async (input: CreateProjectInput) => {
+        try {
+            const project = await createProject(input);
+            show({ message: 'Projeto criado! Agora atribua os estudantes.', kind: 'success' });
+            setSelectedProposal(null);
+            switchTab('projects');
+            setSelectedProject(project);
+        } catch (createError) {
+            show({ message: getApiErrorMessage(createError, 'Erro ao criar o projeto.'), kind: 'error' });
+            throw createError;
         }
     };
+
+    /** Projects default to the proposal title, so searching by it surfaces the project card. */
+    const handleOpenProject = () => {
+        const title = selectedProposal?.title.slice(0, 100) ?? '';
+        setSelectedProposal(null);
+        switchTab('projects', title);
+    };
+
+    const isProjectsTab = visibleActiveTab === 'projects';
+    const statusFilters: Array<[string, StatusMeta]> = isProjectsTab
+        ? PROJECT_FILTERS.map((s) => [s, PROJECT_STATUS_META[s]])
+        : PROPOSAL_FILTERS.map((s) => [s, PROPOSAL_STATUS_META[s]]);
+    const showStatusFilters = !(visibleActiveTab === 'proposals' && forcedProposalStatus);
+    const hasActiveFilters = Boolean(filters.search) || Boolean(statusFilter);
+
+    const pageTitle = isSocietyUser ? 'Minhas propostas' : isMediator ? 'Painel de propostas e projetos' : 'Propostas e projetos';
+    const pageSubtitle = isSocietyUser
+        ? 'Acompanhe a análise das suas propostas e veja quando elas viram projetos.'
+        : isMediator
+            ? 'Analise novas propostas, transforme as aprovadas em projetos e acompanhe a execução.'
+            : 'Veja as propostas aprovadas e acompanhe os projetos em andamento.';
+
+    const pagination = !loading && !error && totalPages > 1 && (
+        <Pagination
+            className="mt-6"
+            page={page}
+            totalPages={totalPages}
+            pageSize={pageSize}
+            onPageChange={(p) => setPage(p)}
+            onPageSizeChange={(s) => setPageSize(s)}
+            pageSizeOptions={PAGE_SIZE_OPTIONS}
+        />
+    );
 
     return (
         <>
             <Header />
             <main className="min-h-screen bg-[var(--cps-silver-base)] py-8">
-                <div className="max-w-7xl mx-auto px-4">
-                    <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                <div className="mx-auto max-w-7xl px-4">
+                    <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
                         <div>
-                            <h1 className="text-3xl font-bold text-[var(--cps-blue-base)] mb-2">
-                                {pageTitle}
-                            </h1>
-                            <p className="text-[var(--cps-gray-text)]">
-                                {isSocietyUser
-                                    ? 'Acompanhe suas propostas enviadas e os projetos em andamento.'
-                                    : 'Veja propostas disponíveis e acompanhe o desenvolvimento dos projetos.'}
-                            </p>
+                            <h1 className="mb-1 text-3xl font-bold text-[var(--cps-blue-base)]">{pageTitle}</h1>
+                            <p className="max-w-2xl text-[var(--cps-gray-text)]">{pageSubtitle}</p>
                         </div>
 
                         {isSocietyUser && (
                             <Link
                                 href="/submeter-proposta"
-                                className="inline-flex items-center justify-center gap-2 rounded-[30px] bg-[var(--cps-blue-base)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--cps-blue-title-hover)] focus:outline-none focus:ring-2 focus:ring-[var(--cps-blue-title-hover)] focus:ring-offset-2 md:mt-1"
+                                className="inline-flex items-center justify-center gap-2 rounded-[30px] bg-[var(--cps-blue-base)] px-5 py-2.5 text-sm font-semibold text-white shadow-[var(--cps-shadow-1)] transition-colors hover:bg-[var(--cps-blue-title-hover)] focus:outline-none focus:ring-2 focus:ring-[var(--cps-blue-highlight)] focus:ring-offset-2"
                             >
-                                <Plus size={18} />
+                                <Plus size={18} aria-hidden="true" />
                                 Nova proposta
+                            </Link>
+                        )}
+                        {isMediator && (
+                            <Link
+                                href="/mediador/atribuicoes"
+                                className="inline-flex items-center justify-center gap-2 rounded-[30px] border border-[var(--cps-blue-base)] bg-white px-5 py-2.5 text-sm font-semibold text-[var(--cps-blue-base)] transition-colors hover:bg-[var(--cps-gray-hover)] focus:outline-none focus:ring-2 focus:ring-[var(--cps-blue-highlight)] focus:ring-offset-2"
+                            >
+                                <Users size={18} aria-hidden="true" />
+                                Atribuir grupos
                             </Link>
                         )}
                     </div>
 
-                    <DashboardTabs
-                        activeTab={visibleActiveTab}
-                        onTabChange={(tab) => { setActiveTab(tab); setPage(1); form.reset(); }}
-                        projectsDisabled={!canListProjects}
-                    />
+                    {canListProjects && (
+                        <DashboardTabs
+                            activeTab={visibleActiveTab}
+                            onTabChange={(tab) => switchTab(tab)}
+                            projectsDisabled={!canListProjects}
+                        />
+                    )}
 
-                    {/* Filters */}
-                    <div className="bg-white rounded-[30px] shadow-[var(--cps-shadow-1)] p-6 mb-6">
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-                            <div className="md:col-span-2">
-                                <label htmlFor="search-input" className="block text-sm font-medium text-[var(--cps-gray-text)] mb-2">
-                                    <Search size={16} className="inline mr-1" />
-                                    Pesquisar
-                                </label>
+                    {/* Toolbar */}
+                    <div className="mb-6 rounded-[30px] bg-white p-4 shadow-[var(--cps-shadow-1)] sm:p-5">
+                        <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
+                            <div className="relative lg:w-80">
+                                <label htmlFor="search-input" className="sr-only">Pesquisar</label>
+                                <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--cps-gray-text)]" aria-hidden="true" />
                                 <input
                                     id="search-input"
-                                    type="text"
-                                    placeholder={visibleActiveTab === 'projects' ? "Buscar por projeto, estudante..." : "Buscar por título, descrição..."}
+                                    type="search"
+                                    placeholder={isProjectsTab ? 'Buscar projetos...' : 'Buscar propostas...'}
                                     {...form.register('search', { onChange: () => setPage(1) })}
-                                    className="w-full px-3 py-2 border border-[var(--cps-gray-light)] rounded-[30px] focus:ring-2 focus:ring-[var(--cps-blue-base)] focus:border-[var(--cps-blue-base)] outline-none"
+                                    className="w-full rounded-[30px] border border-[var(--cps-gray-light)] py-2.5 pl-11 pr-4 text-sm outline-none focus:border-[var(--cps-blue-base)] focus:ring-2 focus:ring-[var(--cps-blue-highlight)]"
                                 />
                             </div>
 
-                            <div className="md:col-span-2">
-                                <label htmlFor="status-select" className="block text-sm font-medium text-[var(--cps-gray-text)] mb-2">
-                                    <Filter size={16} className="inline mr-1" />
-                                    Status
-                                </label>
-                                <select
-                                    id="status-select"
-                                    {...form.register('status', { onChange: () => setPage(1) })}
-                                    className="w-full px-3 py-2 border border-[var(--cps-gray-light)] rounded-[30px] focus:ring-2 focus:ring-[var(--cps-blue-base)] focus:border-[var(--cps-blue-base)] outline-none"
-                                >
-                                    <option value="">Todos os status</option>
-                                    {Object.entries(activeStatusConfig).map(([key, config]) => (
-                                        <option key={key} value={key}>{config.label}</option>
+                            {showStatusFilters ? (
+                                <div role="group" aria-label="Filtrar por status" className="flex flex-wrap gap-2">
+                                    <FilterChip active={!statusFilter} label="Todos" onClick={() => setStatusFilter('')} />
+                                    {statusFilters.map(([value, meta]) => (
+                                        <FilterChip
+                                            key={value}
+                                            active={statusFilter === value}
+                                            label={meta.label}
+                                            title={meta.hint}
+                                            onClick={() => setStatusFilter(statusFilter === value ? '' : value)}
+                                        />
                                     ))}
-                                </select>
-                            </div>
+                                </div>
+                            ) : (
+                                <p className="text-sm text-[var(--cps-gray-text)]">Mostrando apenas propostas aprovadas.</p>
+                            )}
                         </div>
 
-                        <div className="flex justify-between items-center">
-                            <span className="text-sm text-[var(--cps-gray-text)]">
-                                {formatCount(total, 'item encontrado', 'itens encontrados')}
+                        <div className="mt-4 flex items-center justify-between border-t border-[var(--cps-gray-light)] pt-3 text-sm">
+                            <span className="text-[var(--cps-gray-text)]" aria-live="polite">
+                                {loading ? 'Buscando...' : formatCount(total, 'item encontrado', 'itens encontrados')}
                             </span>
-                            <button
-                                onClick={() => { setPage(1); form.reset(); }}
-                                className="text-sm text-[var(--cps-blue-base)] hover:text-[var(--cps-blue-title-hover)] font-medium"
-                            >
-                                Limpar filtros
-                            </button>
+                            {hasActiveFilters && (
+                                <button
+                                    type="button"
+                                    onClick={() => { setPage(1); form.reset({ status: '', search: '' }); }}
+                                    className="inline-flex items-center gap-1 font-medium text-[var(--cps-blue-base)] hover:text-[var(--cps-blue-title-hover)]"
+                                >
+                                    <X size={14} aria-hidden="true" />
+                                    Limpar filtros
+                                </button>
+                            )}
                         </div>
                     </div>
 
                     {/* Content */}
-                    {visibleActiveTab === 'projects' ? (
+                    {isProjectsTab ? (
                         loading ? (
-                            <div className="text-center py-12 text-[var(--cps-gray-text)]">Carregando projetos...</div>
+                            <DashboardSkeleton label="Carregando projetos" />
                         ) : error ? (
-                            <div className="text-center py-12 text-[var(--cps-feedback-cancelled)]">{error}</div>
+                            <DashboardEmptyState tone="error" title="Não foi possível carregar os projetos" description={error} />
                         ) : projects.length > 0 ? (
-                            <>
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                    {projects.map(project => (
-                                        <ProjectCard
-                                            key={project.id}
-                                            project={project}
-                                            onViewDetails={setSelectedProject}
-                                        />
-                                    ))}
-                                </div>
-                                {totalPages > 1 && (
-                                    <Pagination
-                                        className="mt-6"
-                                        page={page}
-                                        totalPages={totalPages}
-                                        pageSize={pageSize}
-                                        onPageChange={(p) => setPage(p)}
-                                        onPageSizeChange={(s) => setPageSize(s)}
-                                        pageSizeOptions={[6, 9, 12, 24]}
-                                    />
-                                )}
-                            </>
-                        ) : (
-                            <div className="text-center py-12">
-                                <div className="text-[var(--cps-gray-text)] mb-4">
-                                    <Eye size={64} className="mx-auto" />
-                                </div>
-                                <h3 className="text-lg font-medium text-[var(--cps-gray-text)] mb-2">
-                                    Nenhum projeto encontrado
-                                </h3>
+                            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                                {projects.map(project => (
+                                    <ProjectCard key={project.id} project={project} onViewDetails={setSelectedProject} />
+                                ))}
                             </div>
+                        ) : (
+                            <DashboardEmptyState
+                                title={hasActiveFilters ? 'Nenhum projeto corresponde aos filtros' : 'Nenhum projeto ainda'}
+                                description={isMediator
+                                    ? 'Projetos são criados a partir de propostas aprovadas, na aba Propostas.'
+                                    : 'Assim que uma proposta for aprovada e virar projeto, ela aparecerá aqui.'}
+                                action={isMediator && !hasActiveFilters ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => { switchTab('proposals'); setStatusFilter('aprovado'); }}
+                                        className="rounded-[30px] bg-[var(--cps-blue-base)] px-5 py-2 text-sm font-semibold text-white hover:bg-[var(--cps-blue-title-hover)]"
+                                    >
+                                        Ver propostas aprovadas
+                                    </button>
+                                ) : undefined}
+                            />
                         )
                     ) : (
-                        <>
-                            <ProposalList
-                                proposals={proposals}
-                                loading={loading}
-                                error={error}
-                                onViewDetails={setSelectedProposal}
-                            />
-                            {!loading && !error && totalPages > 1 && (
-                                <Pagination
-                                    className="mt-6"
-                                    page={page}
-                                    totalPages={totalPages}
-                                    pageSize={pageSize}
-                                    onPageChange={(p) => setPage(p)}
-                                    onPageSizeChange={(s) => setPageSize(s)}
-                                    pageSizeOptions={[6, 9, 12, 24]}
-                                />
-                            )}
-                        </>
+                        <ProposalList
+                            proposals={proposals}
+                            loading={loading}
+                            error={error}
+                            onViewDetails={setSelectedProposal}
+                            showNextStep={isMediator}
+                            emptyTitle={hasActiveFilters ? 'Nenhuma proposta corresponde aos filtros' : isSocietyUser ? 'Você ainda não enviou propostas' : 'Nenhuma proposta por aqui'}
+                            emptyDescription={isSocietyUser
+                                ? 'Conte para a Fatec uma ideia ou necessidade da sua comunidade.'
+                                : 'Tente ajustar os filtros ou aguarde novas submissões.'}
+                            emptyAction={isSocietyUser && !hasActiveFilters ? (
+                                <Link href="/submeter-proposta" className="rounded-[30px] bg-[var(--cps-blue-base)] px-5 py-2 text-sm font-semibold text-white hover:bg-[var(--cps-blue-title-hover)]">
+                                    Enviar primeira proposta
+                                </Link>
+                            ) : undefined}
+                        />
                     )}
+                    {pagination}
                 </div>
 
                 {/* Modals */}
@@ -290,9 +343,11 @@ export default function ProjectsPage() {
                     <ProjectModal
                         project={selectedProject}
                         onClose={() => setSelectedProject(null)}
-                        onUpdateStatus={handleUpdateStatus}
-                        onAddUpdate={handleAddUpdate}
-                        onRequestComplete={() => setCompletingProject(selectedProject)}
+                        onUpdateStatus={handleUpdateProjectStatus}
+                        onRequestComplete={() => {
+                            setCompletingProject(selectedProject);
+                            setSelectedProject(null);
+                        }}
                     />
                 )}
 
@@ -301,7 +356,6 @@ export default function ProjectsPage() {
                         projectId={completingProject.id}
                         projectTitle={completingProject.title}
                         onClose={() => setCompletingProject(null)}
-                        onCompleted={() => setSelectedProject(null)}
                     />
                 )}
 
@@ -309,7 +363,9 @@ export default function ProjectsPage() {
                     <ProposalModal
                         proposal={selectedProposal}
                         onClose={() => setSelectedProposal(null)}
-                        onUpdateStatus={handleProposalStatusUpdate}
+                        onUpdateStatus={isMediator ? handleReviewProposal : undefined}
+                        onCreateProject={isMediator ? handleCreateProject : undefined}
+                        onOpenProject={handleOpenProject}
                     />
                 )}
             </main>
