@@ -14,10 +14,7 @@ export default function LandingPage() {
       <Header />
       <main className="bg-[var(--cps-silver-base)]">
         <section
-          className="relative overflow-hidden bg-cover bg-center"
-          style={{
-            backgroundImage: "linear-gradient(90deg, rgba(255,255,255,0.80), rgba(255,255,255,0.80)), url('/images/landing-screen-image.avif')",
-          }}
+          className="landing-hero relative overflow-hidden bg-cover bg-center"
           aria-labelledby="hero-title"
           role="banner"
         >

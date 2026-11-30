@@ -74,7 +74,8 @@ describe('mudancas frontend contracts', () => {
   it('restores the landing hero background and hides project tracking from guests', () => {
     const landing = source('src/app/page.tsx');
 
-    expect(landing).toContain('/images/landing-screen-image.avif');
+    expect(landing).toContain('landing-hero');
+    expect(source('src/app/globals.css')).toContain('/images/landing-screen-image.avif');
     expect(landing).not.toContain('images.unsplash.com');
     expect(landing).toContain('bg-cover');
     expect(landing).toContain('{user && (');
@@ -276,17 +277,17 @@ describe('mudancas frontend contracts', () => {
     expect(globals).toContain('html.a11y-large-font {\n  font-size: 112.5%;');
 
     expect(globals).toContain(
-      'html.a11y-color-vision-protanopia body {\n  filter: url("#a11y-filter-protanopia");\n}',
+      'html.a11y-color-vision-protanopia {\n  filter: url("#a11y-filter-protanopia");\n}',
     );
     expect(globals).toContain(
-      'html.a11y-color-vision-deuteranopia body {\n  filter: url("#a11y-filter-deuteranopia");\n}',
+      'html.a11y-color-vision-deuteranopia {\n  filter: url("#a11y-filter-deuteranopia");\n}',
     );
     expect(globals).toContain(
-      'html.a11y-color-vision-tritanopia body {\n  filter: url("#a11y-filter-tritanopia");\n}',
+      'html.a11y-color-vision-tritanopia {\n  filter: url("#a11y-filter-tritanopia");\n}',
     );
     expect(
       Array.from(
-        globals.matchAll(/html\.a11y-color-vision-([\w-]+) body \{/g),
+        globals.matchAll(/html\.a11y-color-vision-([\w-]+) \{/g),
         ([, mode]) => mode,
       ),
     ).toEqual([...COLOR_VISION_FILTER_MODES]);

@@ -147,16 +147,17 @@ export function AccessibilityProvider({ children }: AccessibilityProviderProps) 
               values="0.625 0.375 0 0 0 0.7 0.3 0 0 0 0 0.3 0.7 0 0 0 0 0 1 0"
             />
           </filter>
+          {/* Tritan: Machado, Oliveira & Fernandes (2009), severidade 0.6 e 1.0 (espaço RGB linear). */}
           <filter id="a11y-filter-tritanomalia">
             <feColorMatrix
               type="matrix"
-              values="0.967 0.033 0 0 0 0 0.733 0.267 0 0 0 0.183 0.817 0 0 0 0 0 1 0"
+              values="1.104996 -0.046633 -0.058363 0 0 -0.032137 0.971635 0.060503 0 0 0.001336 0.317922 0.680742 0 0 0 0 0 1 0"
             />
           </filter>
           <filter id="a11y-filter-tritanopia">
             <feColorMatrix
               type="matrix"
-              values="0.95 0.05 0 0 0 0 0.433 0.567 0 0 0 0.475 0.525 0 0 0 0 0 1 0"
+              values="1.255528 -0.076749 -0.178779 0 0 -0.078411 0.930809 0.147602 0 0 0.004733 0.691367 0.303900 0 0 0 0 0 1 0"
             />
           </filter>
         </defs>

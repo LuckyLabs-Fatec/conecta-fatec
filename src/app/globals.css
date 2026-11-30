@@ -97,11 +97,32 @@ html.a11y-high-contrast {
   --cps-blue-base: #ffffff;
   --cps-blue-title-hover: #ffffff;
   --cps-blue-text-hover: #ffffff;
+  --cps-blue-hover-text: #ffffff;
+  --cps-blue-highlight: #ffd400;
+  --cps-blue-secondary-hover: #ffd400;
   --cps-gray-text: #ffffff;
   --cps-gray-light: #ffffff;
-  --cps-gray-hover: #1f1f1f;
+  --cps-gray-hover: #333333;
   --cps-silver-base: #000000;
   --cps-white: #000000;
+
+  /* Vermelhos da marca viram amarelo (padrão de alto contraste). */
+  --cps-red-base: #ffd400;
+  --cps-red-dark-10: #ffd400;
+  --red-dark-10: #ffd400;
+  --palette-red-600: #ffd400;
+  --palette-red-700: #ffd400;
+  --cps-coral-base-aux: #ffd400;
+
+  --cps-feedback-cancelled: #ffd400;
+  --cps-feedback-progress: #00e5ff;
+  --cps-feedback-done: #7cff6b;
+  --cps-feedback-cancelled-light: #000000;
+  --cps-feedback-progress-light: #000000;
+  --cps-feedback-done-light: #000000;
+
+  --cps-shadow-1: none;
+  --cps-shadow-2: none;
 }
 
 html.a11y-high-contrast a {
@@ -113,10 +134,65 @@ html.a11y-high-contrast main,
 html.a11y-high-contrast section,
 html.a11y-high-contrast article,
 html.a11y-high-contrast aside,
+html.a11y-high-contrast footer,
 html.a11y-high-contrast [class*="bg-white"],
-html.a11y-high-contrast [class*="bg-\\[var\\(--cps-silver-base\\)\\]"] {
+html.a11y-high-contrast [class*="bg-\[var\(--cps-silver-base\)\]"] {
   background-color: #000000 !important;
   color: #ffffff !important;
+}
+
+/*
+ * Elementos com fundo colorido (azul, vermelho, status) e texto/ícone branco:
+ * sem isto o fundo vira branco pelas variáveis acima e o conteúdo some.
+ */
+html.a11y-high-contrast [class*="bg-[var(--cps-blue-base)]"],
+html.a11y-high-contrast [class*="bg-[var(--cps-blue-highlight)]"],
+html.a11y-high-contrast [class*="bg-[var(--cps-red-base)]"],
+html.a11y-high-contrast [class*="bg-[var(--palette-red-600)]"],
+html.a11y-high-contrast [class*="bg-[var(--cps-feedback-done)]"],
+html.a11y-high-contrast [class*="bg-[var(--cps-feedback-cancelled)]"],
+html.a11y-high-contrast [class*="bg-[var(--cps-feedback-progress)]"] {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid #ffffff;
+}
+
+html.a11y-high-contrast [class*="bg-[var(--cps-red-base)]"],
+html.a11y-high-contrast [class*="bg-[var(--palette-red-600)]"] {
+  border-color: #ffd400;
+}
+
+html.a11y-high-contrast [class*="hover:bg-"]:hover {
+  background-color: #333333 !important;
+  color: #ffd400 !important;
+}
+
+html.a11y-high-contrast .cps-main-menu-link,
+html.a11y-high-contrast .cps-main-menu-user,
+html.a11y-high-contrast .cps-main-menu-login,
+html.a11y-high-contrast .cps-main-menu-icon,
+html.a11y-high-contrast .cps-main-menu-mobile-link {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+html.a11y-high-contrast .cps-main-menu-link:hover,
+html.a11y-high-contrast .cps-main-menu-link:focus-visible,
+html.a11y-high-contrast .cps-main-menu-user:hover,
+html.a11y-high-contrast .cps-main-menu-user:focus-visible,
+html.a11y-high-contrast .cps-main-menu-login:hover,
+html.a11y-high-contrast .cps-main-menu-login:focus-visible,
+html.a11y-high-contrast .cps-main-menu-icon:hover,
+html.a11y-high-contrast .cps-main-menu-icon:focus-visible,
+html.a11y-high-contrast .cps-main-menu-mobile-link:hover,
+html.a11y-high-contrast .cps-main-menu-mobile-link:focus-visible {
+  background: #333333 !important;
+  color: #ffd400 !important;
+}
+
+/* Imagens decorativas e de fundo: escurecidas e em tons de cinza. */
+html.a11y-high-contrast img {
+  filter: grayscale(1) contrast(1.2);
 }
 
 html.a11y-high-contrast input,
@@ -127,49 +203,51 @@ html.a11y-high-contrast textarea {
   color: #ffffff !important;
 }
 
+html.a11y-high-contrast ::placeholder {
+  color: #cccccc !important;
+  opacity: 1;
+}
+
 html.a11y-high-contrast button:focus-visible,
 html.a11y-high-contrast a:focus-visible,
 html.a11y-high-contrast input:focus-visible,
 html.a11y-high-contrast select:focus-visible,
 html.a11y-high-contrast textarea:focus-visible {
-  outline: 3px solid #00c1cf;
+  outline: 3px solid #ffd400;
   outline-offset: 3px;
 }
 
-html.a11y-color-vision-acromatomia body {
+html.a11y-color-vision-acromatomia {
   filter: url("#a11y-filter-acromatomia");
 }
 
-html.a11y-color-vision-acromatopsia body {
+html.a11y-color-vision-acromatopsia {
   filter: url("#a11y-filter-acromatopsia");
 }
 
-html.a11y-color-vision-deuteranomalia body {
+html.a11y-color-vision-deuteranomalia {
   filter: url("#a11y-filter-deuteranomalia");
 }
 
-html.a11y-color-vision-protanopia body {
+html.a11y-color-vision-protanopia {
   filter: url("#a11y-filter-protanopia");
 }
 
-html.a11y-color-vision-protanomalia body {
+html.a11y-color-vision-protanomalia {
   filter: url("#a11y-filter-protanomalia");
 }
 
-html.a11y-color-vision-deuteranopia body {
+html.a11y-color-vision-deuteranopia {
   filter: url("#a11y-filter-deuteranopia");
 }
 
-html.a11y-color-vision-tritanomalia body {
+html.a11y-color-vision-tritanomalia {
   filter: url("#a11y-filter-tritanomalia");
 }
 
-html.a11y-color-vision-tritanopia body {
+html.a11y-color-vision-tritanopia {
   filter: url("#a11y-filter-tritanopia");
 }
-
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 .cps-card {
   background: var(--cps-white);
@@ -244,4 +322,18 @@ html.a11y-color-vision-tritanopia body {
   font-size: 0.875rem;
   padding: 0.75rem;
   text-transform: uppercase;
+}
+
+/* Hero da página inicial */
+.landing-hero {
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8)),
+    url('/images/landing-screen-image.avif');
+}
+
+html.a11y-high-contrast .landing-hero {
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.85)),
+    url('/images/landing-screen-image.avif');
+  background-blend-mode: normal, luminosity;
 }
