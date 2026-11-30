@@ -1,9 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ProjectOutcome } from '@/domain/projects/completion';
-import { normalizeProjectStatus, serializeProjectStatus } from '@/domain/projects/status';
-import { Project, ProjectStatus } from '@/domain/projects/types';
-import { normalizeProposalStatus, serializeProposalStatus } from '@/domain/proposals/status';
-import { Proposal, ProposalStatus } from '@/domain/proposals/types';
+import { ApiProject, mapApiProject as mapProject } from '@/domain/projects/mapper';
+import { serializeProjectStatus } from '@/domain/projects/status';
+import { ProjectStatus } from '@/domain/projects/types';
+import { ApiProposal, mapApiProposal as mapProposal } from '@/domain/proposals/mapper';
+import { serializeProposalStatus } from '@/domain/proposals/status';
+import { ProposalStatus } from '@/domain/proposals/types';
+import type { Project } from '@/domain/projects/types';
+import type { Proposal } from '@/domain/proposals/types';
 import http from '@/presentation/lib/http';
 
 const API_PROJECTS = '/projects';
@@ -18,30 +21,13 @@ type ApiListResponse<T> = {
   totalPages: number;
 };
 
-type ApiProject = {
-  id: string;
-  title: string;
-  description: string;
-  deadline?: string | null;
-  status: string;
-  completionSummary?: string | null;
-  technicalDetails?: string | null;
-  outcome?: ProjectOutcome | null;
-  publishToCommunity?: boolean;
-  completedAt?: string | null;
-};
-
-type ApiProposal = {
-  id: string;
-  title: string;
-  description: string;
-  submissionDate: string;
-  status: string;
-  attachments?: string | null;
-  user?: {
-    email?: string | null;
-    name?: string | null;
-  };
+export type CreateProjectInput = {
+  proposalId: string;
+  courseId: string;
+  title?: string;
+  description?: string;
+  /** yyyy-mm-dd */
+  deadline?: string;
 };
 
 type DashboardTab = 'proposals' | 'projects';
@@ -64,46 +50,6 @@ type UseProjectsDashboardOptions = {
   search?: string;
   status?: string;
 };
-
-const mapProject = (item: ApiProject): Project => {
-  const status = normalizeProjectStatus(item.status);
-
-  return {
-    id: item.id,
-    title: item.title,
-    description: item.description,
-    status,
-    startDate: undefined,
-    expectedEndDate: item.deadline ?? undefined,
-    progress: status === 'concluido' ? 100 : 0,
-    images: [],
-    updates: [],
-    completion: item.completionSummary
-      ? {
-        summary: item.completionSummary,
-        technicalDetails: item.technicalDetails ?? '',
-        outcome: item.outcome ?? undefined,
-        publishToCommunity: item.publishToCommunity ?? false,
-        completedAt: item.completedAt ?? undefined,
-      }
-      : undefined,
-  };
-};
-
-const mapProposal = (item: ApiProposal): Proposal => ({
-  id: item.id,
-  title: item.title,
-  description: item.description,
-  status: normalizeProposalStatus(item.status),
-  submittedBy: {
-    name: item.user?.name ?? item.user?.email ?? 'Anônimo',
-    email: item.user?.email ?? 'N/A',
-  },
-  submittedAt: item.submissionDate,
-  images: [],
-  mediatorNotes: '',
-  coordinatorNotes: '',
-});
 
 const fetchAllPages = async <T>(endpoint: string): Promise<T[]> => {
   const firstPage = await http.get<ApiListResponse<T>>(endpoint, {
@@ -239,6 +185,18 @@ export const useProjectsDashboard = (options: UseProjectsDashboardOptions) => {
     onSuccess: invalidateDashboard,
   });
 
+  const createProjectMutation = useMutation({
+    mutationFn: async ({ deadline, ...input }: CreateProjectInput) => {
+      const response = await http.post<ApiProject>(API_PROJECTS, {
+        ...input,
+        status: serializeProjectStatus('pendente'),
+        ...(deadline ? { deadline: new Date(`${deadline}T12:00:00`).toISOString() } : {}),
+      });
+      return mapProject(response.data);
+    },
+    onSuccess: invalidateDashboard,
+  });
+
   return {
     projects: dashboardQuery.data?.projects ?? [],
     proposals: dashboardQuery.data?.proposals ?? [],
@@ -248,5 +206,7 @@ export const useProjectsDashboard = (options: UseProjectsDashboardOptions) => {
     error: dashboardQuery.error instanceof Error ? dashboardQuery.error.message : null,
     updateProjectStatus: updateProjectStatusMutation.mutateAsync,
     updateProposalStatus: updateProposalStatusMutation.mutateAsync,
+    createProject: createProjectMutation.mutateAsync,
+    isCreatingProject: createProjectMutation.isPending,
   };
 };

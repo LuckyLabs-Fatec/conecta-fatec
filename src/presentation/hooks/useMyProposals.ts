@@ -1,53 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
-import { normalizeProposalStatus } from '@/domain/proposals/status';
+import { ApiProposal, mapApiProposal as mapProposal } from '@/domain/proposals/mapper';
 import http from '@/presentation/lib/http';
 import { Proposal } from '@/domain/proposals/types';
 
 const API_MY_PROPOSALS = '/proposals/mine';
 
-type ProposalApiAuthor = {
-  id: string;
-  email: string;
-  name?: string | null;
-  avatar?: string | null;
-  role: string;
-};
-
-type ProposalApiItem = {
-  id: string;
-  title: string;
-  description: string;
-  submissionDate: string;
-  status: string;
-  attachments: string;
-  optionalContactPhone?: string;
-  optionalContactPhoneIsWhats: boolean;
-  optionalContactEmail?: string;
-  user: ProposalApiAuthor;
-};
-
 type ProposalApiResponse = {
-  items: ProposalApiItem[];
+  items: ApiProposal[];
   page: number;
   limit: number;
   totalItems: number;
   totalPages: number;
 };
-
-const mapProposal = (item: ProposalApiItem): Proposal => ({
-  id: item.id,
-  title: item.title,
-  description: item.description,
-  status: normalizeProposalStatus(item.status),
-  submittedBy: {
-    name: item.user.name ?? item.user.email,
-    email: item.user.email,
-  },
-  submittedAt: item.submissionDate,
-  images: [],
-  mediatorNotes: '',
-  coordinatorNotes: '',
-});
 
 interface UseMyProposalsOptions {
   enabled?: boolean;

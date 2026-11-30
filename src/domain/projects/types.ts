@@ -4,17 +4,11 @@ export const PROJECT_STATUSES = ['pendente', 'em_desenvolvimento', 'concluido'] 
 
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 
-export interface ProjectUpdate {
+export interface ProjectMember {
   id: string;
-  date: string;
-  message: string;
-  author: string;
-}
-
-export interface ProjectStudent {
   name: string;
-  course: string;
-  semester: string;
+  email: string;
+  groupName?: string;
 }
 
 export interface ProjectCompletion {
@@ -30,16 +24,11 @@ export interface Project {
   title: string;
   description: string;
   status: ProjectStatus;
-  student?: ProjectStudent;
-  startDate?: string;
+  /** Proposal the project was opened from. */
+  proposalId?: string;
+  courseName?: string;
   expectedEndDate?: string;
-  progress: number;
-  images: string[];
-  updates: ProjectUpdate[];
+  /** Students currently assigned to the project. */
+  members: ProjectMember[];
   completion?: ProjectCompletion;
-  assignedTo?: {
-    mediatorId?: string;
-    coordinatorId?: string;
-    studentIds?: string[];
-  };
 }

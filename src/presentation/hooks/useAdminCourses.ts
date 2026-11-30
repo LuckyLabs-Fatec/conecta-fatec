@@ -24,7 +24,7 @@ export type AdminCourseUpdate = {
 
 const coursesQueryKey = ['admin-courses'] as const;
 
-const listAllCourses = async (): Promise<AdminCourse[]> => {
+export const listAllCourses = async (): Promise<AdminCourse[]> => {
   const firstPage = await http.get<CoursesResponse>('/courses', {
     params: { page: 1, limit: 100 },
   });
@@ -39,6 +39,14 @@ const listAllCourses = async (): Promise<AdminCourse[]> => {
 
   return courses;
 };
+
+/** Read-only list of active courses (e.g. to pick a project's course). */
+export const useCourseOptions = (enabled = true) => useQuery({
+  queryKey: ['course-options'],
+  enabled,
+  staleTime: 1000 * 60 * 10,
+  queryFn: async () => (await listAllCourses()).filter((course) => course.active !== false),
+});
 
 export const useAdminCourses = () => {
   const queryClient = useQueryClient();
